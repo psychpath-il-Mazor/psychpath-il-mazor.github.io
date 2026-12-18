@@ -3,14 +3,14 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
- <title>אבני דרך בהתמחות - פסיכיאטריה (v3.7.1)</title>
+ <title>אבני דרך בהתמחות - פסיכיאטריה (v3.7.2)</title>
  <link rel="preconnect" href="https://fonts.googleapis.com" />
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
  <style>
  /* =========================================================
  1. משתני עיצוב - סגנון "אבני דרך" (מסע התמחות)
- גרסה: 3.7.1 (תמיכה ב-4 שפות: עברית, אנגלית, רוסית, ערבית)
+ גרסה: 3.7.2 (תמיכה ב-4 שפות: עברית, אנגלית, רוסית, ערבית)
  ========================================================= */
  :root {
  --primary: #175468;
@@ -1048,6 +1048,15 @@
  display: flex;
  }
 
+ /* The open menu never runs past the screen: it scrolls inside itself, and that
+ scroll does not chain to the page (which would close the menu). */
+ .nav-menu {
+ max-height: calc(100vh - 70px);
+ max-height: calc(100dvh - 70px);
+ overflow-y: auto;
+ overscroll-behavior: contain;
+ }
+
  .nav-link,
  .dropdown-trigger {
  width: 100%;
@@ -1133,9 +1142,17 @@
  transition: background 0.15s ease, transform 0.15s ease;
  }
 
+ /* Hover only on devices with a real pointer; on a touch screen it would stay
+ "pressed" after the tap until the user taps somewhere else. */
+ @media (hover: hover) {
  .theme-toggle:hover {
  background: var(--primary-soft);
  transform: rotate(-8deg);
+ }
+ }
+
+ .theme-switcher.open .theme-toggle {
+ background: var(--primary-soft);
  }
 
  .theme-menu {
@@ -1556,7 +1573,7 @@
 
  <footer class="site-footer">
  <span id="footerTitle">אבני דרך בהתמחות בפסיכיאטריה</span>
- <span id="footerVersion">גרסה 3.7.1</span>
+ <span id="footerVersion">גרסה 3.7.2</span>
  </footer>
 
  <script>
@@ -1596,10 +1613,10 @@
  const TRANSLATIONS = {
  he: {
  dir: "rtl",
- pageTitle: "אבני דרך בהתמחות - פסיכיאטריה (v3.7.1)",
+ pageTitle: "אבני דרך בהתמחות - פסיכיאטריה (v3.7.2)",
  brand: "אבני דרך בהתמחות",
  footerTitle: "אבני דרך בהתמחות בפסיכיאטריה",
- footerVersion: "גרסה 3.7.1",
+ footerVersion: "גרסה 3.7.2",
  ui: {
  menu: "תפריט",
  themeLabel: "סגנון תצוגה",
@@ -1846,10 +1863,10 @@
 
  en: {
  dir: "ltr",
- pageTitle: "PsychPath - Psychiatry Residency Milestones (v3.7.1)",
+ pageTitle: "PsychPath - Psychiatry Residency Milestones (v3.7.2)",
  brand: "PsychPath",
  footerTitle: "Psychiatry Residency Milestones",
- footerVersion: "Version 3.7.1",
+ footerVersion: "Version 3.7.2",
  ui: {
  menu: "Menu",
  themeLabel: "Display style",
@@ -2096,10 +2113,10 @@
 
  ru: {
  dir: "ltr",
- pageTitle: "PsychPath - Этапы ординатуры по психиатрии (v3.7.1)",
+ pageTitle: "PsychPath - Этапы ординатуры по психиатрии (v3.7.2)",
  brand: "PsychPath",
  footerTitle: "Этапы ординатуры по психиатрии",
- footerVersion: "Версия 3.7.1",
+ footerVersion: "Версия 3.7.2",
  ui: {
  menu: "Меню",
  themeLabel: "Стиль оформления",
@@ -2346,10 +2363,10 @@
 
  ar: {
  dir: "rtl",
- pageTitle: "PsychPath - محطات التخصص في الطب النفسي (v3.7.1)",
+ pageTitle: "PsychPath - محطات التخصص في الطب النفسي (v3.7.2)",
  brand: "محطات التخصص",
  footerTitle: "محطات التخصص في الطب النفسي",
- footerVersion: "الإصدار 3.7.1",
+ footerVersion: "الإصدار 3.7.2",
  ui: {
  menu: "القائمة",
  themeLabel: "نمط العرض",
@@ -3753,27 +3770,55 @@
  const dropdownItem = document.getElementById("milestonesDropdownItem");
  const dropdownBtn = document.getElementById("milestonesDropdownBtn");
 
+ const siteHeader = document.querySelector(".site-header");
+
+ function closeNavMenu() {
+ navMenu.classList.remove("mobile-open");
+ navToggle.setAttribute("aria-expanded", "false");
+ }
+
  navToggle.addEventListener("click", () => {
  const isOpen = navMenu.classList.toggle("mobile-open");
  navToggle.setAttribute("aria-expanded", String(isOpen));
+ menuOpenScrollY = window.scrollY;
  });
+
+ // Scrolling the page closes the open menus. A small threshold ignores the tiny
+ // scroll jumps phones make when the address bar shows or hides. Scrolling inside
+ // the phone menu itself does not scroll the page (see .nav-menu overscroll).
+ let menuOpenScrollY = 0;
+ window.addEventListener("scroll", () => {
+ const anyOpen = navMenu.classList.contains("mobile-open") ||
+ document.getElementById("themeSwitcher").classList.contains("open") ||
+ dropdownItem.classList.contains("open");
+ if (anyOpen && Math.abs(window.scrollY - menuOpenScrollY) > 24) {
+ closeNavMenu();
+ closeThemeMenu();
+ dropdownItem.classList.remove("open");
+ dropdownBtn.setAttribute("aria-expanded", "false");
+ }
+ }, { passive: true });
 
  dropdownBtn.addEventListener("click", (e) => {
  e.stopPropagation();
  const isOpen = dropdownItem.classList.toggle("open");
+ menuOpenScrollY = window.scrollY;
+ closeThemeMenu();
  dropdownBtn.setAttribute("aria-expanded", String(isOpen));
  });
 
  document.addEventListener("click", (e) => {
- // A tap outside the open phone menu only closes it, so it never also opens
- // whatever page card happened to be under the finger. The toggle button is
- // excluded because its own listener already opens and closes the menu.
+ // While the phone menu is open: a tap on the page below only closes the menu, so
+ // it never also opens whatever card was under the finger. A tap on another header
+ // control (the theme button, the logo) closes the menu and still does its job.
+ // The toggle button is left to its own listener, which opens and closes the menu.
  if (navMenu.classList.contains("mobile-open") &&
  !navMenu.contains(e.target) && !navToggle.contains(e.target)) {
+ closeNavMenu();
+ if (!siteHeader.contains(e.target)) {
  e.preventDefault();
- navMenu.classList.remove("mobile-open");
- navToggle.setAttribute("aria-expanded", "false");
  return;
+ }
  }
 
  const langBtn = e.target.closest("[data-lang]");
@@ -3796,6 +3841,9 @@
  e.preventDefault();
  const switcher = document.getElementById("themeSwitcher");
  const isOpen = switcher.classList.toggle("open");
+ menuOpenScrollY = window.scrollY;
+ dropdownItem.classList.remove("open");
+ dropdownBtn.setAttribute("aria-expanded", "false");
  document.getElementById("themeToggle").setAttribute("aria-expanded", String(isOpen));
  return;
  }
