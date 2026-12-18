@@ -174,8 +174,16 @@ HANDOUT_TEMPLATE = """<!DOCTYPE html>
 <title>{title}</title>
 <style>""" + PAGE_STYLE + """
   .intro {{ margin: 10px 0 0; }}
-  .contents {{ margin: 14px 0 0; }}
-  .contents li {{ margin-bottom: 2px; }}
+  /* Only the handout separates the letterhead from the page with a rule. */
+  .letterhead {{ padding-bottom: 3mm; margin-bottom: 5mm; border-bottom: 1.5px solid #000; }}
+  table.contents {{ width: 100%; border-collapse: collapse; margin: 6px 0 0; font-size: 12pt; }}
+  table.contents td {{ border: none; border-bottom: 1px dotted #888; padding: 2px 0; }}
+  table.contents td.toc-title {{ text-align: right; }}
+  table.contents tr.toc-sub td.toc-title {{ padding-right: 8mm; }}
+  table.contents td.toc-page {{ width: 12mm; text-align: left; }}
+  /* Markers let the build find which page each heading lands on; they are invisible
+     and only present in the measuring pass. */
+  .toc-marker {{ font-size: 1px; color: #fff; }}
   .part {{ break-before: page; }}
   .part > h2.part-title {{ margin: 0 0 4px; font-size: 17pt; }}
   .part-sub {{ margin: 0 0 6px; font-size: 10.5pt; color: #444; }}
@@ -202,7 +210,7 @@ HANDOUT_TEMPLATE = """<!DOCTYPE html>
   <p class="subtitle">{subtitle}</p>
   <p class="intro">{intro}</p>
   <h2 class="contents-title">תוכן העניינים</h2>
-  <ol class="contents">{contents}</ol>
+  <table class="contents">{contents}</table>
   {parts}""" + LETTERHEAD_CLOSE + """
 </body>
 </html>
@@ -268,11 +276,11 @@ def load_site_data(source: str, browser: str, work_dir: Path) -> dict:
     return json.loads(html.unescape(match.group(1)))
 
 
-def render_milestone(m: dict, data: dict) -> str:
+def render_milestone(m: dict, data: dict, marker: str = "") -> str:
     ui, total = data["ui"], len(data["milestones"])
     esc = html.escape
     parts = [
-        f'<h2 class="milestone-title">{esc(str(m["id"]))}. {esc(m["title"])}</h2>',
+        f'<h2 class="milestone-title">{esc(str(m["id"]))}. {esc(m["title"])}{marker}</h2>',
         f'<p class="milestone-meta">{esc(ui["milestoneOf"].replace("{id}", str(m["id"])).replace("{total}", str(total)))}'
         f' • {esc(m.get("timeTag", ""))}</p>',
     ]
@@ -342,9 +350,9 @@ def render_contacts(data: dict) -> str:
     return f"<table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>"
 
 
-def render_appendix(number: int, doc: dict) -> str:
+def render_appendix(number: int, doc: dict, marker: str = "") -> str:
     esc = html.escape
-    header = f'<h2 class="appendix-title">נספח {number}: {esc(doc["title"])}</h2>'
+    header = f'<h2 class="appendix-title">נספח {number}: {esc(doc["title"])}{marker}</h2>'
     if doc.get("subtitle"):
         header += f'<p class="subtitle">{esc(doc["subtitle"])}</p>'
     if doc.get("updated"):
@@ -352,39 +360,119 @@ def render_appendix(number: int, doc: dict) -> str:
     return f'<div class="appendix">{header}{"".join(render_section(sec) for sec in doc["sections"])}</div>'
 
 
-def render_handout(data: dict, links: dict, appendix_docs: dict, version: str) -> str:
+TOC_MARKER_PREFIX = "TOCMARK"
+
+
+def render_handout(data: dict, links: dict, appendix_docs: dict, version: str,
+                   page_numbers: dict | None = None) -> str:
     """The whole site as one printable page.
 
     appendix_docs maps a toolbox item key to its full document, in appendix order.
+    page_numbers maps each contents entry's key to its page. Without it, this is the
+    measuring pass: headings carry invisible markers and the contents show no pages.
     """
     esc, ui = html.escape, data["ui"]
+    measuring = page_numbers is None
     appendix_titles = {key: f"{i}. {doc['title']}" for i, (key, doc) in enumerate(appendix_docs.items(), 1)}
 
-    def part(title: str, sub: str, body: str) -> str:
+    def marker(key: str) -> str:
+        return f'<span class="toc-marker">{TOC_MARKER_PREFIX}{key}</span>' if measuring else ""
+
+    def part(key: str, title: str, sub: str, body: str) -> str:
         sub_html = f'<p class="part-sub">{esc(sub)}</p>' if sub else ""
-        return f'<div class="part"><h2 class="part-title">{esc(title)}</h2>{sub_html}{body}</div>'
+        return f'<div class="part"><h2 class="part-title">{esc(title)}{marker(key)}</h2>{sub_html}{body}</div>'
 
     milestones_title = "מפת אבני הדרך"
+    milestones = "".join(render_milestone(m, data, marker(f"m{m['id']}")) for m in data["milestones"])
     parts = [
-        part(milestones_title, "", "".join(render_milestone(m, data) for m in data["milestones"])),
-        part(ui["toolboxTitle"], ui["toolboxSub"], render_toolbox(data, links, appendix_titles)),
-        part(ui["contactsTitle"], ui["contactsSub"], render_contacts(data)),
+        part("milestones", milestones_title, "", milestones),
+        part("toolbox", ui["toolboxTitle"], ui["toolboxSub"], render_toolbox(data, links, appendix_titles)),
+        part("contacts", ui["contactsTitle"], ui["contactsSub"], render_contacts(data)),
     ]
-    parts += [render_appendix(i, doc) for i, doc in enumerate(appendix_docs.values(), 1)]
+    parts += [render_appendix(i, doc, marker(f"a{i}")) for i, doc in enumerate(appendix_docs.values(), 1)]
 
-    milestone_items = "".join(f"<li>{esc(m['title'])}</li>" for m in data["milestones"])
-    contents = [f"<li>{esc(milestones_title)}<ol>{milestone_items}</ol></li>",
-                f"<li>{esc(ui['toolboxTitle'])}</li>", f"<li>{esc(ui['contactsTitle'])}</li>"]
-    contents += [f"<li>נספח {esc(t)}</li>" for t in appendix_titles.values()]
+    entries = [("milestones", milestones_title, False)]
+    entries += [(f"m{m['id']}", f"{m['id']}. {m['title']}", True) for m in data["milestones"]]
+    entries += [("toolbox", ui["toolboxTitle"], False), ("contacts", ui["contactsTitle"], False)]
+    entries += [(f"a{i}", f"נספח {t}", False) for i, t in enumerate(appendix_titles.values(), 1)]
+    contents = "".join(
+        f'<tr class="{"toc-sub" if sub else "toc-main"}"><td class="toc-title">{esc(title)}</td>'
+        f'<td class="toc-page">{"" if measuring else page_numbers[key]}</td></tr>'
+        for key, title, sub in entries)
     return HANDOUT_TEMPLATE.format(
         logo=logo_html(),
         title=esc(data["home"]["title"]),
         subtitle=esc(data["home"]["subtitle"]),
-        updated=esc(f"תאריך: {date.today():%d.%m.%Y} (גרסה {version} של האתר)"),
+        updated=esc(f"תאריך: {date.today():%d.%m.%Y} · גרסה {version}"),
         intro=esc(data["home"]["intro"].split(". ")[0].rstrip(".") + "."),
-        contents="".join(contents),
+        contents=contents,
         parts="\n  ".join(parts),
     )
+
+
+# Runs the bundled PDF.js in headless Chrome to read which page each marker is on.
+# The PDF is embedded and PDF.js runs on the main thread (no worker, no file reads),
+# so the work finishes inside Chrome's virtual time budget, before the DOM is dumped.
+MARKER_FINDER_TEMPLATE = """<!DOCTYPE html>
+<html><head><meta charset="UTF-8"></head><body><pre id="out"></pre>
+<script type="module">
+import * as pdfjs from "{pdfjs_build}/pdf.mjs";
+import * as pdfjsWorker from "{pdfjs_build}/pdf.worker.mjs";
+globalThis.pdfjsWorker = pdfjsWorker;
+const out = document.getElementById("out");
+try {{
+  const data = Uint8Array.from(atob("{pdf_base64}"), (c) => c.charCodeAt(0));
+  const doc = await pdfjs.getDocument({{ data }}).promise;
+  const pages = {{}};
+  for (let n = 1; n <= doc.numPages; n++) {{
+    const text = (await (await doc.getPage(n)).getTextContent()).items.map((i) => i.str).join("");
+    for (const match of text.matchAll(/{prefix}([a-z0-9]+)/g)) {{
+      if (!(match[1] in pages)) pages[match[1]] = n;
+    }}
+  }}
+  out.textContent = JSON.stringify(pages);
+}} catch (err) {{
+  out.textContent = "ERROR " + err;
+}}
+</script></body></html>
+"""
+
+
+def find_marker_pages(browser: str, pdf_file: Path, pdfjs_dir: Path, work_dir: Path) -> dict:
+    """Return {marker key: page number} for the markers printed in pdf_file."""
+    finder = work_dir / "find_markers.html"
+    finder.write_text(MARKER_FINDER_TEMPLATE.format(
+        pdfjs_build=(pdfjs_dir / "build").as_uri(),
+        pdf_base64=base64.b64encode(pdf_file.read_bytes()).decode("ascii"), prefix=TOC_MARKER_PREFIX),
+        encoding="utf-8")
+    command = [
+        browser, "--headless=new", "--disable-gpu", "--no-first-run",
+        f"--user-data-dir={work_dir / 'profile'}", "--allow-file-access-from-files",
+        "--virtual-time-budget=20000", "--dump-dom", finder.as_uri(),
+    ]
+    result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=180)
+    match = re.search(r'<pre id="out">(.*?)</pre>', result.stdout, re.S)
+    found = html.unescape(match.group(1)) if match else ""
+    if result.returncode != 0 or not found.startswith("{"):
+        raise RuntimeError(f"Finding the contents' page numbers failed: {found or result.stderr.strip()}")
+    return json.loads(found)
+
+
+def build_handout(browser: str, data: dict, links: dict, appendix_docs: dict, version: str,
+                  pdf_file: Path, pdfjs_dir: Path, work_dir: Path) -> None:
+    """Print the handout twice: once to measure where headings fall, once with page numbers."""
+    measure_html, measure_pdf = work_dir / "handout_measure.html", work_dir / "handout_measure.pdf"
+    measure_html.write_text(render_handout(data, links, appendix_docs, version), encoding="utf-8")
+    print_to_pdf(browser, measure_html, measure_pdf, work_dir / "profile")
+    pages = find_marker_pages(browser, measure_pdf, pdfjs_dir, work_dir)
+
+    final_page = render_handout(data, links, appendix_docs, version, page_numbers=pages)
+    expected = re.findall(r'<td class="toc-page">', final_page)
+    if len(pages) != len(expected):
+        raise RuntimeError(f"Found {len(pages)} of {len(expected)} headings in the measuring pass: {sorted(pages)}")
+    final_html = work_dir / "handout.html"
+    final_html.write_text(final_page, encoding="utf-8")
+    print_to_pdf(browser, final_html, pdf_file, work_dir / "profile")
 
 
 def logo_html() -> str:
@@ -538,7 +626,6 @@ def main() -> int:
         ordered = {k: appendix_docs[k] for k in toolbox_order if k in appendix_docs}
         links = load_links(source)
         pages = [(render_page(doc), relative_out) for doc, relative_out in jobs]
-        pages.append((render_handout(site_data, links, ordered, site_version(source)), HANDOUT_OUTPUT))
 
         for index, (page, relative_out) in enumerate(pages):
             html_file = work_dir / f"doc{index}.html"
@@ -547,6 +634,11 @@ def main() -> int:
             pdf_file.parent.mkdir(parents=True, exist_ok=True)
             print_to_pdf(browser, html_file, pdf_file, work_dir / "profile")
             log.info("Wrote %s (%d KB)", relative_out, pdf_file.stat().st_size // 1024)
+
+        handout_pdf = project_root / HANDOUT_OUTPUT
+        build_handout(browser, site_data, links, ordered, site_version(source),
+                      handout_pdf, project_root / "pdfjs", work_dir)
+        log.info("Wrote %s (%d KB)", HANDOUT_OUTPUT, handout_pdf.stat().st_size // 1024)
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
     return 0
