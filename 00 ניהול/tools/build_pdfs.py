@@ -65,10 +65,12 @@ BROWSER_CANDIDATES = [
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
 ]
 
-# The hospital's letterhead (logo, name, affiliation, address) repeats on every page,
+# The hospital's letterhead (logo, name, affiliation) repeats on every page,
 # like Mazor's own documents. The layout stays the same whatever display theme the site
 # uses, so the PDFs never need restyling when the site's look changes.
-LOGO_PATH = Path(__file__).parent / "assets" / "mazor-logo.png"
+# From the hospital's official Facebook page (profile picture, 700 x 700), the
+# sharpest copy found; the one on its gov.il page is only 120 x 120.
+LOGO_PATH = Path(__file__).parent / "assets" / "mazor-logo.jpg"
 SITE_URL = "psychpath-il-mazor.github.io"
 
 PAGE_STYLE = """
@@ -79,7 +81,7 @@ PAGE_STYLE = """
       font-family: David, 'Times New Roman', serif; font-size: 10pt; direction: rtl;
     }}
     @bottom-center {{
-      content: "מען: ד.נ. אשרת, עכו 25201\\A הגרסה המעודכנת תמיד באתר: """ + SITE_URL + """";
+      content: "הגרסה המעודכנת תמיד באתר: """ + SITE_URL + """";
       white-space: pre; text-align: center; vertical-align: top; direction: rtl;
       border-top: 1.5px solid #000; padding-top: 2mm; margin-top: 4mm;
       font-family: David, 'Times New Roman', serif; font-size: 9.5pt; line-height: 1.5;
@@ -391,7 +393,7 @@ def logo_html() -> str:
         log.warning("Logo not found at %s; the letterhead is printed without it", LOGO_PATH)
         return ""
     data = base64.b64encode(LOGO_PATH.read_bytes()).decode("ascii")
-    return f'<img src="data:image/png;base64,{data}" alt="מזור">'
+    return f'<img src="data:image/jpeg;base64,{data}" alt="מזור">'
 
 
 def load_embedded_docs(site_path: Path) -> dict:
