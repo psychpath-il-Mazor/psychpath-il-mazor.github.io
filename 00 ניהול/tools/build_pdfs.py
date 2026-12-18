@@ -406,7 +406,7 @@ def render_handout(data: dict, links: dict, appendix_docs: dict, version: str,
     topics = []  # (topic shown in the letterhead, page body)
     ready = ready_resources(data, links, appendix_docs)
     for m in data["milestones"]:
-        topics.append((f"{milestones_title} - {m['title']}", render_milestone(m, data, marker(f"m{m['id']}"), ready)))
+        topics.append((m["title"], render_milestone(m, data, marker(f"m{m['id']}"), ready)))
     topics.append((ui["toolboxTitle"], part("toolbox", ui["toolboxTitle"], ui["toolboxSub"],
                                             render_toolbox(data, links, appendix_titles))))
     topics.append((ui["contactsTitle"], part("contacts", ui["contactsTitle"], ui["contactsSub"], render_contacts(data))))
@@ -435,7 +435,7 @@ def render_handout(data: dict, links: dict, appendix_docs: dict, version: str,
             'class="office"', 'class="office running"')
         return head + body + LETTERHEAD_CLOSE
 
-    sections = [topic_table(f"{home_title} - תוכן העניינים", cover)]
+    sections = [topic_table(f"{home_title} - {milestones_title}", cover)]
     sections += [topic_table(f"{home_title} - {topic}", body) for topic, body in topics]
     return HANDOUT_TEMPLATE.format(title=esc(home_title), sections="\n  ".join(sections))
 
