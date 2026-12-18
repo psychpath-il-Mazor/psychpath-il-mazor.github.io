@@ -1,0 +1,2701 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>אבני דרך בהתמחות - פסיכיאטריה (v3.2.0)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================
+       1. משתני עיצוב - סגנון "אבני דרך" (מסע התמחות)
+       גרסה: 3.2.0 (תמיכה ב-4 שפות: עברית, אנגלית, רוסית, ערבית)
+       ========================================================= */
+    :root {
+      --primary: #175468;
+      --primary-dark: #0f3b4a;
+      --primary-soft: #e6f1f4;
+      --accent: #c86d32;
+      --accent-soft: #fdf0e6;
+      --stone-bg: #f4f3ef;
+      --surface: #ffffff;
+      --text: #1c272e;
+      --text-muted: #566772;
+      --border: #dde3e6;
+      --path-line: #c7d6dc;
+      --disabled-bg: #e7ebee;
+      --disabled-text: #73828c;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 8px rgba(15, 59, 74, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 59, 74, 0.10);
+      --max-width: 960px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Heebo', 'Inter', 'Noto Sans Arabic', Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text);
+      background-color: var(--stone-bg);
+      background-image: radial-gradient(rgba(23, 84, 104, 0.045) 1px, transparent 1px);
+      background-size: 24px 24px;
+      direction: rtl;
+      text-align: right;
+    }
+
+    html[dir="ltr"] body {
+      direction: ltr;
+      text-align: left;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    /* =========================================================
+       2. ניווט עליון + בורר שפה
+       ========================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(15, 59, 74, 0.04);
+    }
+
+    .nav-container {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 18px;
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: none;
+      padding: 0;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--primary-dark);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(23, 84, 104, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand:hover {
+      color: var(--primary);
+    }
+
+    .nav-right-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: var(--stone-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+      direction: ltr;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+      line-height: 1.1;
+    }
+
+    .lang-btn:hover {
+      color: var(--primary-dark);
+      background: rgba(23, 84, 104, 0.08);
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .nav-toggle {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+      cursor: pointer;
+    }
+
+    .nav-menu {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-item {
+      position: relative;
+    }
+
+    .nav-link,
+    .dropdown-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-link:hover,
+    .dropdown-trigger:hover,
+    .nav-link.active,
+    .dropdown-trigger.active {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 290px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      padding: 8px;
+      list-style: none;
+      margin: 0;
+      z-index: 200;
+    }
+
+    html[dir="ltr"] .dropdown-menu {
+      right: auto;
+      left: 0;
+    }
+
+    .nav-item.open > .dropdown-menu {
+      display: block;
+    }
+
+    .dropdown-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.92rem;
+      text-align: right;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    html[dir="ltr"] .dropdown-item-btn {
+      text-align: left;
+    }
+
+    .dropdown-item-btn:hover,
+    .dropdown-item-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    .dropdown-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       3. מעטפת ראשית ובאנר פתיחה (Hero) עם מוטיב שביל אבני דרך
+       ========================================================= */
+    main {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 26px 18px 56px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 40px 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-bg-path {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.16;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 2.15rem;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-subtitle {
+      margin: 0;
+      font-size: 1.12rem;
+      opacity: 0.94;
+      line-height: 1.55;
+    }
+
+    .intro-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-right: 5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-sm);
+      font-size: 1.02rem;
+      color: var(--text);
+    }
+
+    html[dir="ltr"] .intro-box {
+      border-right: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+    }
+
+    .section-heading-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 0;
+    }
+
+    .section-caption {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================
+       4. מפת המסע - שביל אבני דרך (Roadmap Path)
+       ========================================================= */
+    .journey-path {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding-right: 46px;
+      margin-bottom: 40px;
+    }
+
+    html[dir="ltr"] .journey-path {
+      padding-right: 0;
+      padding-left: 46px;
+    }
+
+    .journey-path::before {
+      content: "";
+      position: absolute;
+      top: 24px;
+      bottom: 24px;
+      right: 19px;
+      width: 4px;
+      border-radius: 999px;
+      background: repeating-linear-gradient(
+        to bottom,
+        var(--primary) 0px,
+        var(--primary) 10px,
+        transparent 10px,
+        transparent 16px
+      );
+      opacity: 0.35;
+    }
+
+    html[dir="ltr"] .journey-path::before {
+      right: auto;
+      left: 19px;
+    }
+
+    .milestone-node {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .stone-marker {
+      position: absolute;
+      right: -46px;
+      top: 20px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 3px solid var(--primary);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 5px var(--stone-bg), var(--shadow-sm);
+      z-index: 2;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    html[dir="ltr"] .stone-marker {
+      right: auto;
+      left: -46px;
+    }
+
+    .milestone-card {
+      position: relative;
+      width: 100%;
+      text-align: right;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    html[dir="ltr"] .milestone-card {
+      text-align: left;
+    }
+
+    .milestone-node:hover .stone-marker {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      transform: scale(1.08);
+    }
+
+    .milestone-node:hover .milestone-card {
+      transform: translateX(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    html[dir="ltr"] .milestone-node:hover .milestone-card {
+      transform: translateX(4px);
+    }
+
+    .milestone-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .milestone-card-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .time-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #9e4f1c;
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .milestone-card-preview {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .milestone-card-cta {
+      margin-top: 4px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .quick-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      padding: 22px 18px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-bottom: 4px solid var(--primary);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 1.05rem;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+
+    .quick-btn:hover {
+      transform: translateY(-2px);
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: var(--shadow-md);
+      text-decoration: none;
+    }
+
+    .quick-btn small {
+      font-weight: 400;
+      font-size: 0.86rem;
+      opacity: 0.82;
+    }
+
+    /* =========================================================
+       5. סרגל התקדמות אבני דרך
+       ========================================================= */
+    .journey-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+
+    .stepper-dot {
+      position: relative;
+      flex: 1;
+      min-width: 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      padding: 2px 0;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .stepper-dot::before {
+      content: "";
+      position: absolute;
+      top: 16px;
+      left: -50%;
+      width: 100%;
+      height: 2px;
+      background: var(--border);
+      z-index: 0;
+    }
+
+    html[dir="ltr"] .stepper-dot::before {
+      left: auto;
+      right: -50%;
+    }
+
+    .stepper-dot:last-child::before {
+      display: none;
+    }
+
+    .stepper-dot.done::before {
+      background: var(--primary);
+    }
+
+    .stepper-circle {
+      position: relative;
+      z-index: 1;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: var(--stone-bg);
+      border: 2px solid var(--border);
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .stepper-dot.done .stepper-circle {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .stepper-dot.current .stepper-circle {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      transform: scale(1.08);
+    }
+
+    .stepper-dot:hover .stepper-circle {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    /* =========================================================
+       6. תבנית עמוד אבן דרך
+       ========================================================= */
+    .milestone-header {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 28px 26px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .milestone-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .milestone-step-label {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      font-weight: 600;
+    }
+
+    .milestone-header .time-badge {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .milestone-header h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      font-weight: 800;
+      line-height: 1.28;
+    }
+
+    .content-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .content-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .prereq-box {
+      background: var(--primary-soft);
+      border: 1px solid #bfd7df;
+      border-right: 5px solid var(--primary);
+    }
+
+    html[dir="ltr"] .prereq-box {
+      border-right: 1px solid #bfd7df;
+      border-left: 5px solid var(--primary);
+    }
+
+    .deadline-box {
+      background: var(--accent-soft);
+      border: 1px solid #f0cba9;
+      border-right: 5px solid var(--accent);
+    }
+
+    html[dir="ltr"] .deadline-box {
+      border-right: 1px solid #f0cba9;
+      border-left: 5px solid var(--accent);
+    }
+
+    .deadline-box h2 {
+      color: #8f4716;
+    }
+
+    .steps-list {
+      margin: 0;
+      padding-right: 22px;
+    }
+
+    html[dir="ltr"] .steps-list {
+      padding-right: 0;
+      padding-left: 22px;
+    }
+
+    .steps-list li {
+      margin-bottom: 10px;
+    }
+
+    .steps-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .tips-list {
+      margin: 0;
+      padding-right: 20px;
+    }
+
+    html[dir="ltr"] .tips-list {
+      padding-right: 0;
+      padding-left: 20px;
+    }
+
+    .inline-link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--primary);
+      font-size: inherit;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .inline-link-btn:hover {
+      color: var(--primary-dark);
+    }
+
+    /* טבלאות */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      font-size: 0.95rem;
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      vertical-align: top;
+    }
+
+    html[dir="ltr"] th,
+    html[dir="ltr"] td {
+      text-align: left;
+    }
+
+    th {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:nth-child(even) td {
+      background: #fafbfc;
+    }
+
+    /* כרטיסי כלים וקישורים */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .resource-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--stone-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .resource-card:hover {
+      background: var(--surface);
+      border-color: var(--primary);
+    }
+
+    .resource-card h3 {
+      margin: 0 0 5px;
+      font-size: 1.03rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .resource-card p {
+      margin: 0;
+      font-size: 0.91rem;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--primary-dark);
+      border: 1.5px solid var(--primary);
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-soft);
+      text-decoration: none;
+    }
+
+    .btn-disabled {
+      background: var(--disabled-bg);
+      color: var(--disabled-text);
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* אזור טיפים נפתח */
+    .tips-accordion {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .tips-accordion summary {
+      padding: 16px 22px;
+      font-weight: 700;
+      font-size: 1.08rem;
+      color: var(--primary-dark);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tips-accordion summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .tips-accordion summary::after {
+      content: "▾";
+      font-size: 1.2rem;
+      color: var(--primary);
+      transition: transform 0.2s ease;
+    }
+
+    .tips-accordion[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .tips-content {
+      padding: 14px 22px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ניווט תחתון */
+    .step-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ארגז כלים */
+    .toolbox-group {
+      margin-bottom: 28px;
+    }
+
+    .toolbox-group h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary-soft);
+    }
+
+    .placeholder-note {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* כותרת תחתונה עם מספר גרסה */
+    .site-footer {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 18px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================
+       7. התאמה לטלפון (מ-360 פיקסלים)
+       ========================================================= */
+    @media (max-width: 820px) {
+      .nav-container {
+        flex-wrap: wrap;
+        padding: 10px 14px;
+      }
+
+      .nav-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .nav-menu {
+        display: none;
+        position: absolute;
+        top: 100%;
+        right: 0;
+        left: 0;
+        flex-direction: column;
+        align-items: stretch;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 12px 16px 16px;
+        box-shadow: var(--shadow-md);
+      }
+
+      .nav-menu.mobile-open {
+        display: flex;
+      }
+
+      .nav-link,
+      .dropdown-trigger {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .dropdown-menu {
+        position: static;
+        box-shadow: none;
+        border: none;
+        background: var(--stone-bg);
+        margin-top: 4px;
+      }
+
+      .hero {
+        padding: 28px 20px;
+      }
+
+      .hero h1 {
+        font-size: 1.65rem;
+      }
+
+      .journey-path {
+        padding-right: 38px;
+      }
+
+      html[dir="ltr"] .journey-path {
+        padding-right: 0;
+        padding-left: 38px;
+      }
+
+      .journey-path::before {
+        right: 15px;
+      }
+
+      html[dir="ltr"] .journey-path::before {
+        right: auto;
+        left: 15px;
+      }
+
+      .stone-marker {
+        right: -38px;
+        width: 34px;
+        height: 34px;
+        font-size: 0.9rem;
+      }
+
+      html[dir="ltr"] .stone-marker {
+        right: auto;
+        left: -38px;
+      }
+
+      .milestone-card {
+        padding: 16px 18px;
+      }
+
+      .quick-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ניווט עליון -->
+  <header class="site-header">
+    <nav class="nav-container" aria-label="Main navigation">
+      <button type="button" class="brand" data-nav="home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="19" r="3"></circle>
+            <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path>
+            <circle cx="18" cy="5" r="3"></circle>
+          </svg>
+        </span>
+        <span id="brandText">אבני דרך בהתמחות</span>
+      </button>
+
+      <div class="nav-right-group">
+        <div class="lang-switcher" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" data-lang="he" title="עברית">עב</button>
+          <button type="button" class="lang-btn" data-lang="en" title="English">EN</button>
+          <button type="button" class="lang-btn" data-lang="ru" title="Русский">RU</button>
+          <button type="button" class="lang-btn" data-lang="ar" title="العربية">عر</button>
+        </div>
+
+        <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu">
+          ☰ <span id="menuToggleText">תפריט</span>
+        </button>
+
+        <ul class="nav-menu" id="navMenu">
+          <li class="nav-item">
+            <button type="button" class="nav-link" data-nav="home" data-route="home" id="navHome">עמוד ראשי</button>
+          </li>
+          <li class="nav-item" id="milestonesDropdownItem">
+            <button type="button" class="dropdown-trigger" id="milestonesDropdownBtn" aria-expanded="false">
+              <span id="navMilestones">אבני דרך</span> ▾
+            </button>
+            <ul class="dropdown-menu" id="milestonesDropdownList"></ul>
+          </li>
+          <li class="nav-item">
+            <button type="button" class="nav-link" data-nav="toolbox" data-route="toolbox" id="navToolbox">ארגז כלים</button>
+          </li>
+          <li class="nav-item">
+            <button type="button" class="nav-link" data-nav="contacts" data-route="contacts" id="navContacts">אנשי קשר</button>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <!-- אזור התוכן הדינמי -->
+  <main id="app" tabindex="-1"></main>
+
+  <footer class="site-footer">
+    <span id="footerTitle">אבני דרך בהתמחות בפסיכיאטריה</span>
+    <span id="footerVersion">גרסה 3.2.0</span>
+  </footer>
+
+  <script>
+    /* =========================================================
+       1. כל הקישורים במקום אחד (LINKS)
+       כל קישור שערכו "בקרוב" יוצג אוטומטית ככפתור אפור "בקרוב".
+       ========================================================= */
+    const LINKS = {
+      interviewGuide: "https://docs.google.com/document/d/1tfHOZwIP97qes3JBhaF464x1pG0di2_Upp_Vzn4UBd8/edit",
+      newPatientOrder: "https://docs.google.com/document/d/1UfCIGEYiAVZFPO7ufUzWDi4Bfwx7PYplJD2E-PpC2CY/edit",
+      admissionTemplate: "בקרוב", // https://docs.google.com/document/d/1ypZvyHEKLz0iDzF_WefGu-c5OU_D_zitZbYtXKlmIEo/edit
+      soapTemplate: "בקרוב", // https://docs.google.com/document/d/1PArlpwB2Zsrpjmcu4l4KO1f_RBdxtYfvufIwNEG1ncI/edit
+      dischargeTemplate: "https://docs.google.com/document/d/1OqLvkxADktPbjesAV21y5ct1zT1VVps6tNqRJ-v8anQ/edit",
+      ectProtocol: "https://docs.google.com/document/d/1qlQeW4-bt4AG324ZwnxGo6tMYd13THajqVn_uAn-gwI/edit",
+      leponexProtocol: "https://docs.google.com/document/d/1gfL-zVsX53_xqHAx_v7kGQoi6IpUry_seza3z3-xDDY/edit",
+      positionPapers: "https://docs.google.com/document/d/1w23MdlvR45G4ZWvmWKcGXLd7UYwUmABKQ7UT0NBY_q8/edit",
+      erOverlapProtocol: "https://docs.google.com/document/d/1zSTA3nDrJnLGxIB7tBEUhQMVCtrp7Vta70LZmwnr1tg/edit",
+      imaSyllabus: "https://www.ima.org.il/internship/Syllabus.aspx?SpId=50",
+      imaExamsPortal: "https://www.ima.org.il/internship/",
+      imaActionForm: "https://www.ima.org.il/userfiles/image/psychiatryActionForm.pdf",
+      imaBasicSciencesProposal: "https://www.ima.org.il/Internship/StaticPage.aspx?Page=14362&spId=81",
+      imaBasicSciencesCourses: "https://imaschool.org.il/?categoryid=234",
+      shiftRequestsForm: "בקרוב",
+      contactsDoc: "https://docs.google.com/document/d/1N1G6B0uCz6M8HjpG7wNm1K5BLb4LdULCMxw_MTfGUio/edit"
+    };
+
+    /* =========================================================
+       2. נתוני האתר ב-4 שפות: עברית (he), אנגלית (en), רוסית (ru), ערבית (ar)
+       ברירת המחדל היא תמיד עברית.
+       ========================================================= */
+    const TRANSLATIONS = {
+      he: {
+        dir: "rtl",
+        pageTitle: "אבני דרך בהתמחות - פסיכיאטריה (v3.2.0)",
+        brand: "אבני דרך בהתמחות",
+        footerTitle: "אבני דרך בהתמחות בפסיכיאטריה",
+        footerVersion: "גרסה 3.2.0",
+        ui: {
+          menu: "תפריט",
+          navHome: "עמוד ראשי",
+          navMilestones: "אבני דרך",
+          navToolbox: "ארגז כלים",
+          navContacts: "אנשי קשר",
+          heroPill: "מפת ההתמחות בפסיכיאטריה • 9 אבני דרך",
+          roadmapTitle: "מפת אבני הדרך",
+          roadmapCaption: "לחצו על כל תחנה כדי לפתוח את ההנחיות והכלים שלה",
+          fullDetailsCta: "לפירוט המלא ←",
+          quickToolboxTitle: "ארגז כלים",
+          quickToolboxSub: "תבניות כתיבה, מדריכים ופרוטוקולים",
+          quickContactsTitle: "אנשי קשר",
+          quickContactsSub: "למי פונים בכל שלב",
+          quickActionFormTitle: "טופס הפעולות הנדרשות ↗",
+          quickActionFormSub: "טופס הר\"י להחתמה לאורך ההתמחות",
+          comingSoon: "בקרוב",
+          openNewTab: "פתיחה בלשונית חדשה ↗",
+          goToPage: "מעבר לעמוד",
+          milestoneOf: "אבן דרך {id} מתוך {total}",
+          secSummary: "בקצרה",
+          secPrereq: "לפני שמתחילים",
+          secWhatToDo: "מה עושים",
+          secDeadlines: "מועדים",
+          secContact: "למי פונים",
+          contactLinkText: "לפרטי ההתקשרות בעמוד אנשי קשר",
+          secTools: "כלים וקישורים",
+          secTips: "טיפים וטעויות נפוצות",
+          prevStep: "→ השלב הקודם: {title}",
+          backToMap: "→ חזרה למפת אבני הדרך",
+          nextStep: "השלב הבא: {title} ←",
+          goToToolbox: "מעבר לארגז הכלים ←",
+          toolboxTitle: "ארגז כלים",
+          toolboxSub: "כל התבניות, המדריכים, הפרוטוקולים והטפסים במקום אחד.",
+          contactsTitle: "אנשי קשר",
+          contactsSub: "פרטי התקשרות של הגורמים המרכזיים בהתמחות.",
+          colRole: "תפקיד",
+          colName: "שם",
+          colReach: "איך פונים",
+          colWhen: "במה פונים אליו",
+          fullDocBtn: "למסמך המלא ↗"
+        },
+        home: {
+          title: "אבני דרך בהתמחות",
+          subtitle: "המדריך שלך לכל שלבי ההתמחות בפסיכיאטריה - משבוע האוריינטציה ועד שלב ב'",
+          intro: "כאן תמצאו מה צריך לעשות בכל שלב של ההתמחות, מתי, ממי מקבלים אישור, ואיפה נמצאות התבניות. לחצו על כל אבן דרך לאורך השביל כדי לפתוח את המדריך שלה."
+        },
+        resources: {
+          admissionTemplate: { title: "תבנית קבלה", why: "תבנית ודוגמה לכתיבת קבלה של מטופל.", linkKey: "admissionTemplate" },
+          soapTemplate: { title: "תבנית מעקב רפואי יומי (SOAP)", why: "תבנית ודוגמה לכתיבת מעקב רפואי יומי לפי שיטת SOAP.", linkKey: "soapTemplate" },
+          dischargeTemplate: { title: "תבנית מכתב שחרור", why: "מבנה מכתב השחרור, סעיף אחר סעיף.", linkKey: "dischargeTemplate" },
+          interviewGuide: { title: "ריאיון עם מטופל פסיכיאטרי", why: "נקודות בסיסיות לגישה לשיחה הראשונה עם מטופל.", linkKey: "interviewGuide" },
+          newPatientOrder: { title: "קבלת מטופל חדש: סדר הפעולות", why: "מה עושים, ובאיזה סדר, כשמטופל חדש מגיע למחלקה.", linkKey: "newPatientOrder" },
+          ectProtocol: { title: "פרוטוקול ECT", why: "פרוטוקול עבודה לטיפול בנזעי חשמל (ECT).", linkKey: "ectProtocol" },
+          leponexProtocol: { title: "פרוטוקול לפונקס (קלוזפין)", why: "פרוטוקול עבודה ומעקב לטיפול בלפונקס (קלוזפין).", linkKey: "leponexProtocol" },
+          positionPapers: { title: "ניירות עמדה", why: "ריכוז ניירות עמדה והנחיות מקצועיות רלוונטיות להתמחות.", linkKey: "positionPapers" },
+          erOverlapProtocol: { title: "פרוטוקול חפיפה במיון", why: "הנחיות וסדר פעולות לחפיפה במיון לפני תחילת עבודה כתורן שני.", linkKey: "erOverlapProtocol" },
+          imaSyllabus: { title: "סילבוס פסיכיאטריה העדכני (הר\"י)", why: "פירוט משך ההתמחות, הסבבים והפעולות הנדרשות באתר הר\"י (כולל עדכוני סילבוס 2026).", linkKey: "imaSyllabus" },
+          imaExamsPortal: { title: "פורטל המתמחים והרשמה לבחינות (הר\"י)", why: "הרשמה לבחינות שלב א' ושלב ב', מועדים, זכאות והנחיות המועצה המדעית.", linkKey: "imaExamsPortal" },
+          imaActionForm: { title: "טופס הפעולות הנדרשות בפסיכיאטריה (הר\"י)", why: "רשימת הפעולות שיש להשלים לפני שלב ב', עם מקום לחתימות.", linkKey: "imaActionForm" },
+          imaBasicSciencesProposal: { title: "הגשת הצעת מחקר למדעי היסוד (הר\"י)", why: "הסבר על תקופת מדעי היסוד, המסמכים הנדרשים ומבנה הצעת המחקר.", linkKey: "imaBasicSciencesProposal" },
+          imaBasicSciencesCourses: { title: "קורסי חובה להכנה למדעי היסוד (בית הספר המקוון של הר\"י)", why: "קורסים מקוונים חינמיים שיש להשלים לפני הגשת הצעת המחקר. נדרשת כניסה עם פרטים אישיים.", linkKey: "imaBasicSciencesCourses" },
+          contactsPage: { title: "אנשי קשר", why: "רשימת התפקידים, השמות ודרכי הפנייה המרכזיות בהתמחות.", internalRoute: "contacts" }
+        },
+        toolboxCategories: [
+          { title: "תבניות כתיבה", items: ["admissionTemplate", "soapTemplate", "dischargeTemplate"] },
+          { title: "מדריכים", items: ["interviewGuide", "newPatientOrder"] },
+          { title: "פרוטוקולים", items: ["ectProtocol", "leponexProtocol", "positionPapers", "erOverlapProtocol"] },
+          { title: "טפסים וקישורים חיצוניים", items: ["imaSyllabus", "imaExamsPortal", "imaActionForm", "imaBasicSciencesProposal", "imaBasicSciencesCourses"] }
+        ],
+        milestones: [
+          {
+            id: 1,
+            title: "שבוע ראשון: אוריינטציה",
+            timeTag: "שבוע 1",
+            summary: "בשבוע הראשון מכירים את בית החולים ואת האנשים שתעבדו איתם.",
+            prerequisites: "",
+            steps: ["סיבוב בכל המחלקות.", "היכרות עם מנהלי המחלקות השונות."],
+            deadlines: "",
+            contactRole: "האחראי על המתמחים",
+            tools: ["contactsPage"],
+            tips: ["בקרוב"]
+          },
+          {
+            id: 2,
+            title: "פגישת פתיחה ופרומתאוס",
+            timeTag: "ימים 3-4",
+            summary: "פגישה מסודרת עם האחראי על המתמחים ומעבר על מערכת פרומתאוס.",
+            prerequisites: "להכיר את המערכת באופן בסיסי בעצמכם, לפני הפגישה.",
+            steps: [
+              "לקבוע פגישה עם האחראי על המתמחים, שלושה עד ארבעה ימים מתחילת ההתמחות.",
+              "בפגישה עוברים על הפונקציות הבסיסיות של פרומתאוס ועל דגשים לעבודה במערכת."
+            ],
+            deadlines: "",
+            contactRole: "האחראי על המתמחים",
+            tools: [],
+            tips: ["בקרוב"]
+          },
+          {
+            id: 3,
+            title: "כתיבה רפואית",
+            timeTag: "חודש 1",
+            summary: "בחודש הראשון לומדים לכתוב רשומה רפואית לפי נוהלי האתיקה ובהתאם לדרישות המדיקו-לגליות.",
+            prerequisites: "",
+            steps: [
+              "לעבור על התבניות לדוגמה: קבלה, מעקב רפואי יומי ומכתב שחרור.",
+              "לכתוב בעצמכם לפחות פעם אחת כל אחד משלושת סוגי המסמכים.",
+              "לעבור על מה שכתבתם עם האחראי על המתמחים."
+            ],
+            deadlines: "",
+            contactRole: "האחראי על המתמחים",
+            tools: ["interviewGuide", "newPatientOrder", "admissionTemplate", "soapTemplate", "dischargeTemplate"],
+            tips: [
+              "בריאיון, השיחה צריכה להישאר זורמת ולא להתנהל כ\"צ'ק ליסט\".",
+              "בסוף הריאיון נדרש סטטוס פסיכיאטרי מלא."
+            ]
+          },
+          {
+            id: 4,
+            title: "תורנויות מחלקה",
+            timeTag: "חודשים 4-6",
+            summary: "בין החודש הרביעי לשישי להתמחות מתחילות תורנויות מחלקה. לפני כן עוברים שלוש חפיפות.",
+            prerequisites: "להשלים שלוש חפיפות הכנה, בהן מתלווים לתורן ותיק.",
+            steps: [
+              "להשלים שתי תורנויות בליווי תורן שלישי.",
+              "להשלים תורנות אחת בליווי תורן שני.",
+              "אחרי סיום החפיפות, למלא את טופס הבקשות והאילוצים ולשלוח אותו לאחראי לוח התורנויות (קישור לטופס - בקרוב).",
+              "לוח התורנויות מתפרסם לקראת סוף החודש ונשלח בקבוצות השונות. את הלוח המעודכן אפשר למצוא בתיקייה PODIUM > LUAHTORANIM."
+            ],
+            deadlines: "בקשות ואילוצים מגישים עד ה-15 בכל חודש.",
+            contactRole: "אחראי לוח התורנויות",
+            tools: ["contactsPage"],
+            tips: ["בקרוב"]
+          },
+          {
+            id: 5,
+            title: "חפיפת מיון ותורן שני",
+            timeTag: "אחרי כשנה",
+            summary: "במעבר בין המחלקות, אחרי כשנה בהתמחות, עוברים חפיפה מסודרת של שבועיים עם מנהל המיון, ואז מתחילים לעבוד כתורן שני.",
+            prerequisites: "כשנה בהתמחות, ומעבר בין מחלקות.",
+            steps: [
+              "השבוע האחרון במחלקה הראשונה מוקדש לחפיפה במיון.",
+              "גם השבוע הראשון במחלקה הבאה מוקדש לחפיפה במיון.",
+              "אחרי החפיפה מתחילים תורנויות כתורן שני, ומכסים את המיון בשעות הבוקר."
+            ],
+            deadlines: "",
+            contactRole: "מנהל המיון",
+            tools: ["erOverlapProtocol"],
+            tips: ["בקרוב"]
+          },
+          {
+            id: 6,
+            title: "מדעי יסוד",
+            timeTag: "באמצע ההתמחות (6 חודשים)",
+            summary: "תקופת מדעי היסוד היא שישה חודשים רצופים במשרה מלאה, שבהם מבצעים עבודת מחקר. לפי כללי המועצה המדעית, שנה אחת מתוך השנתיים הראשונות ושישה חודשים רצופים מתוך השנה האחרונה חייבים להתבצע במקצוע הראשי - לכן הסבב מתקיים באמצע ההתמחות, בכפוף לשיבוץ המחלקתי. הצעת המחקר חייבת לקבל את אישור המועצה המדעית של הר\"י לפני תחילת המחקר.",
+            prerequisites: "להשלים את כל קורסי החובה המקוונים של הר\"י.",
+            steps: [
+              "להשלים את קורסי ההכנה למדעי היסוד בבית הספר המקוון של הר\"י (ללא עלות), לפחות שבועיים לפני תחילת הסבב.",
+              "אחרי השלמת כל הקורסים, להירשם להדרכה בזום. אפשר להירשם רק אחרי שכל הקורסים הושלמו.",
+              "להגיש את הצעת המחקר לאישור המועצה המדעית. ההגשה אפשרית רק אחרי שכל קורסי החובה הושלמו בהצלחה."
+            ],
+            deadlines: "הקורסים מושלמים לפחות שבועיים לפני הסבב.",
+            contactRole: "בקרוב",
+            tools: ["imaBasicSciencesCourses", "imaBasicSciencesProposal"],
+            tips: [
+              "ההכרה בתקופת המחקר נספרת רק מהיום שבו המועצה המדעית אישרה את ההצעה. מחקר שלא אושר לא מוכר."
+            ]
+          },
+          {
+            id: 7,
+            title: "שלב א' ותורן ראשון במיון",
+            timeTag: "אחרי 24 חודשי התמחות (יוני)",
+            summary: "בחינת שלב א' היא בחינה בכתב (רב-ברירה בעברית) המתקיימת פעם בשנה בחודש יוני. אחרי שעוברים את הבחינה בהצלחה, מתחילים לכסות תורנויות במיון כתורן ראשון.",
+            prerequisites: "זכאים להיבחן מתמחים אשר עד ה-30 ביוני של שנת הבחינה צברו 24 חודשי התמחות (במחלקת האם, ברוטציות או במדעי היסוד).",
+            steps: [
+              "להירשם לבחינה באתר המתמחים של הר\"י עם פתיחת ההרשמה במהלך חודש פברואר.",
+              "לגשת לבחינת שלב א' המתקיימת בחודש יוני.",
+              "אחרי מעבר הבחינה בהצלחה, מתחילים תורנויות מיון כתורן ראשון."
+            ],
+            deadlines: "ההרשמה נפתחת במהלך פברואר; הבחינה מתקיימת פעם בשנה בחודש יוני (מועדים מתפרסמים כ-9 חודשים מראש).",
+            contactRole: "בקרוב",
+            tools: ["imaExamsPortal", "imaSyllabus"],
+            tips: [
+              "בחינת שלב א' היא בחינת רב-ברירה המתמקדת בידע תיאורטי - חשוב לתכנן מראש לוח זמנים מסודר ללמידה ולתרגל פתרון שאלות.",
+              "מומלץ להירשם מיד עם פתיחת ההרשמה בחודש פברואר ולוודא שפנקס ההתמחות מעודכן ומאשר צבירה של 24 חודשים עד ה-30 ביוני."
+            ]
+          },
+          {
+            id: 8,
+            title: "פעולות נדרשות לקראת שלב ב'",
+            timeTag: "לאורך כל ההתמחות",
+            summary: "לפני סוף ההתמחות יש להשלים מספר מוגדר של טיפולים ופעולות. בלי זה לא ניגשים לשלב ב'.",
+            prerequisites: "אין. כדאי להתחיל מוקדם ולעקוב לאורך כל ההתמחות.",
+            stepsIntro: "להשלים את הפעולות בטבלה, ולהחתים על כל אחת מהן את המדריך או האחראי על התחום ואת מנהל המחלקה שבה בוצעה הפעולה. בסוף, הטופס נחתם גם על ידי מנהל מחלקת האם, או מנהל בית החולים הפסיכיאטרי, עם חותמת.",
+            steps: [],
+            table: {
+              headers: ["פעולה", "פירוט", "מספר נדרש"],
+              rows: [
+                ["פסיכותרפיה", "טיפולים דינמיים ארוכי טווח, שלפחות אחד מהם יימשך שנה", "3"],
+                ["טיפולים פסיכותרפויטיים", "טיפול תמיכתי, התנהגותי, קוגניטיבי, קבוצתי, זוגי או משפחתי, וטיפול קצר מועד", "2"],
+                ["טיפול בנזעי חשמל", "טיפול ECT", "15"],
+                ["חוות דעת משפטיות", "בתחום הפלילי", "5"],
+                ["חוות דעת משפטיות", "בתחום האזרחי", "3"]
+              ]
+            },
+            deadlines: "",
+            contactRole: "המדריך או האחראי על התחום, ומנהל המחלקה",
+            tools: ["imaActionForm", "imaSyllabus", "ectProtocol"],
+            tips: [
+              "לשמור עותק של הטופס ולהחתים אחרי כל פעולה, ולא לחכות לסוף ההתמחות."
+            ]
+          },
+          {
+            id: 9,
+            title: "שלב ב'",
+            timeTag: "סוף ההתמחות (עד 4 שנים מסיומה)",
+            summary: "בחינת הסיום של ההתמחות בפסיכיאטריה. ניתן לגשת לבחינות שלב ב' במקצועות הבסיס עד 4 שנים ממועד סיום ההתמחות.",
+            prerequisites: "מעבר בחינת שלב א', השלמת הפעולות הנדרשות והחתמת כל המנהלים הרלוונטיים על טופס הרישום.",
+            steps: [
+              "לוודא השלמת כל הפעולות הנדרשות והחתמת המדריכים ומנהלי המחלקות על הטופס.",
+              "להירשם לבחינה באתר המתמחים של הר\"י, להחתים את המנהלים הנדרשים על טופס הרישום ולהסדיר תשלום (ההרשמה נקלטת רק לאחר תשלום והשלמת כלל האישורים).",
+              "דגשים מחלקתיים לקראת שלב ב' - בקרוב."
+            ],
+            deadlines: "ניתן לגשת עד 4 שנים ממועד סיום ההתמחות. בפסיכיאטריה נדרש להגיש עבודות/מסמכים עד חודש קלנדרי לפני הבחינה. מועדי ההרשמה והבחינה מתפרסמים באתר הר\"י.",
+            contactRole: "בקרוב",
+            tools: ["imaExamsPortal", "imaActionForm", "imaSyllabus"],
+            tips: [
+              "בפסיכיאטריה חובה להגיש עבודות ומסמכים נדרשים עד חודש קלנדרי לפני מועד הבחינה - איחור בהגשה עלול למנוע גישה לבחינה.",
+              "בשונה משלב א', בחינת שלב ב' בוחנת חשיבה קלינית, שיקול דעת וניהול מקרים בעל-פה - מומלץ לתרגל סימולציות של הצגת מקרים עם עמיתים ועם רופאים בכירים.",
+              "ביום הבחינה אסור להכניס טלפונים או מכשירי תקשורת לחדר הבחינה, ויש לעדכן מיד את הוועדה במקרה של היכרות אישית עם אחד הבוחנים."
+            ]
+          }
+        ],
+        contacts: [
+          { role: "האחראי על המתמחים", name: "בקרוב", howToReach: "בקרוב", whenToContact: "פגישת פתיחה, הדרכה על פרומתאוס, ליווי בכתיבה רפואית וליווי שוטף בהתמחות." },
+          { role: "מנהל המיון", name: "ד\"ר זועבי", howToReach: "בקרוב", whenToContact: "תיאום חפיפת מיון (שבועיים) ומעבר לתורנויות תורן שני." },
+          { role: "אחראי לוח התורנויות", name: "בשאר", howToReach: "בקרוב", whenToContact: "הגשת בקשות ואילוצים לתורנויות עד ה-15 בכל חודש ושאלות בנושא הלוח." },
+          { role: "מנהלי המחלקות", name: "בקרוב", howToReach: "בקרוב", whenToContact: "היכרות בשבוע הראשון, עבודה שוטפת במחלקה וחתימות על פעולות נדרשות לשלב ב'." }
+        ]
+      },
+
+      en: {
+        dir: "ltr",
+        pageTitle: "PsychPath - Psychiatry Residency Milestones (v3.2.0)",
+        brand: "PsychPath",
+        footerTitle: "Psychiatry Residency Milestones",
+        footerVersion: "Version 3.2.0",
+        ui: {
+          menu: "Menu",
+          navHome: "Home",
+          navMilestones: "Milestones",
+          navToolbox: "Toolbox",
+          navContacts: "Contacts",
+          heroPill: "Psychiatry Residency Map • 9 Milestones",
+          roadmapTitle: "Residency Milestones Map",
+          roadmapCaption: "Click any milestone to open its guide and tools",
+          fullDetailsCta: "Full details →",
+          quickToolboxTitle: "Toolbox",
+          quickToolboxSub: "Writing templates, guides, and protocols",
+          quickContactsTitle: "Contacts",
+          quickContactsSub: "Who to contact at each stage",
+          quickActionFormTitle: "Required Procedures Form ↗",
+          quickActionFormSub: "IMA form for signatures throughout residency",
+          comingSoon: "Coming soon",
+          openNewTab: "Open in new tab ↗",
+          goToPage: "Go to page",
+          milestoneOf: "Milestone {id} of {total}",
+          secSummary: "In Brief",
+          secPrereq: "Before You Start",
+          secWhatToDo: "What to Do",
+          secDeadlines: "Deadlines",
+          secContact: "Who to Contact",
+          contactLinkText: "See contact details on the Contacts page",
+          secTools: "Tools & Links",
+          secTips: "Tips & Common Pitfalls",
+          prevStep: "← Previous: {title}",
+          backToMap: "← Back to Milestones Map",
+          nextStep: "Next: {title} →",
+          goToToolbox: "Go to Toolbox →",
+          toolboxTitle: "Toolbox",
+          toolboxSub: "All templates, guides, protocols, and forms in one place.",
+          contactsTitle: "Contacts",
+          contactsSub: "Key contacts throughout your residency.",
+          colRole: "Role",
+          colName: "Name",
+          colReach: "How to Reach",
+          colWhen: "When to Contact",
+          fullDocBtn: "Open full document ↗"
+        },
+        home: {
+          title: "Residency Milestones",
+          subtitle: "Your guide to every stage of Psychiatry residency - from Orientation Week to Stage B",
+          intro: "Here you will find what to do at each stage of residency, when to do it, who approves it, and where to find templates. Click any milestone along the path to open its guide."
+        },
+        resources: {
+          admissionTemplate: { title: "Admission Note Template", why: "Template and example for writing a patient admission note.", linkKey: "admissionTemplate" },
+          soapTemplate: { title: "Daily Progress Note Template (SOAP)", why: "Template and example for writing a daily progress note using SOAP.", linkKey: "soapTemplate" },
+          dischargeTemplate: { title: "Discharge Summary Template", why: "Structure of the discharge summary, section by section.", linkKey: "dischargeTemplate" },
+          interviewGuide: { title: "Psychiatric Patient Interview", why: "Key principles for approaching the first interview with a patient.", linkKey: "interviewGuide" },
+          newPatientOrder: { title: "Admitting a New Patient: Order of Actions", why: "What to do, and in what order, when a new patient arrives on the ward.", linkKey: "newPatientOrder" },
+          ectProtocol: { title: "ECT Protocol", why: "Clinical protocol for Electroconvulsive Therapy (ECT).", linkKey: "ectProtocol" },
+          leponexProtocol: { title: "Leponex (Clozapine) Protocol", why: "Clinical and monitoring protocol for Leponex (Clozapine) treatment.", linkKey: "leponexProtocol" },
+          positionPapers: { title: "Position Papers", why: "Collection of relevant professional position papers and guidelines.", linkKey: "positionPapers" },
+          erOverlapProtocol: { title: "ER Orientation Protocol", why: "Guidelines and workflow for ER overlap before starting 2nd on-call shifts.", linkKey: "erOverlapProtocol" },
+          imaSyllabus: { title: "Current Psychiatry Syllabus (IMA)", why: "Residency duration, rotations, and required procedures on the IMA website (including 2026 syllabus updates).", linkKey: "imaSyllabus" },
+          imaExamsPortal: { title: "IMA Residents Portal & Exam Registration", why: "Registration for Stage A and Stage B exams, dates, eligibility, and Scientific Council guidelines.", linkKey: "imaExamsPortal" },
+          imaActionForm: { title: "Required Procedures Form in Psychiatry (IMA)", why: "Checklist of procedures to complete before Stage B, with signature fields.", linkKey: "imaActionForm" },
+          imaBasicSciencesProposal: { title: "Basic Sciences Research Proposal (IMA)", why: "Guide to the Basic Sciences period, required documents, and research proposal structure.", linkKey: "imaBasicSciencesProposal" },
+          imaBasicSciencesCourses: { title: "Mandatory Basic Sciences Prep Courses (IMA Online School)", why: "Free online courses required before submitting a research proposal. Personal login required.", linkKey: "imaBasicSciencesCourses" },
+          contactsPage: { title: "Contacts", why: "List of key roles, names, and contact methods during residency.", internalRoute: "contacts" }
+        },
+        toolboxCategories: [
+          { title: "Writing Templates", items: ["admissionTemplate", "soapTemplate", "dischargeTemplate"] },
+          { title: "Guides", items: ["interviewGuide", "newPatientOrder"] },
+          { title: "Protocols", items: ["ectProtocol", "leponexProtocol", "positionPapers", "erOverlapProtocol"] },
+          { title: "Forms & External Links", items: ["imaSyllabus", "imaExamsPortal", "imaActionForm", "imaBasicSciencesProposal", "imaBasicSciencesCourses"] }
+        ],
+        milestones: [
+          {
+            id: 1,
+            title: "First Week: Orientation",
+            timeTag: "Week 1",
+            summary: "During your first week, you get to know the hospital and the people you will work with.",
+            prerequisites: "",
+            steps: ["Tour all hospital wards.", "Meet the department heads."],
+            deadlines: "",
+            contactRole: "Residency Coordinator",
+            tools: ["contactsPage"],
+            tips: ["Coming soon"]
+          },
+          {
+            id: 2,
+            title: "Kickoff Meeting & Prometheus",
+            timeTag: "Days 3-4",
+            summary: "A structured meeting with the Residency Coordinator and an overview of the Prometheus EMR system.",
+            prerequisites: "Familiarize yourself with the basics of the system on your own before the meeting.",
+            steps: [
+              "Schedule a meeting with the Residency Coordinator 3 to 4 days after starting residency.",
+              "Review the basic functions of Prometheus and key workflow tips."
+            ],
+            deadlines: "",
+            contactRole: "Residency Coordinator",
+            tools: [],
+            tips: ["Coming soon"]
+          },
+          {
+            id: 3,
+            title: "Medical Documentation",
+            timeTag: "Month 1",
+            summary: "In the first month, you learn to write medical records in accordance with ethical standards and medico-legal requirements.",
+            prerequisites: "",
+            steps: [
+              "Review the sample templates: Admission Note, Daily Progress Note (SOAP), and Discharge Summary.",
+              "Write at least one of each of the three document types on your own.",
+              "Review what you wrote with the Residency Coordinator."
+            ],
+            deadlines: "",
+            contactRole: "Residency Coordinator",
+            tools: ["interviewGuide", "newPatientOrder", "admissionTemplate", "soapTemplate", "dischargeTemplate"],
+            tips: [
+              "Keep the interview natural and flowing rather than treating it like a checklist.",
+              "A complete Mental Status Examination (MSE) is required at the end of the interview."
+            ]
+          },
+          {
+            id: 4,
+            title: "Ward On-Call Shifts",
+            timeTag: "Months 4-6",
+            summary: "Ward on-call shifts begin between months 4 and 6 of residency, following three shadowing shifts.",
+            prerequisites: "Complete three preparatory shadowing shifts with an experienced on-call resident.",
+            steps: [
+              "Complete two shifts shadowing the 3rd on-call resident.",
+              "Complete one shift shadowing the 2nd on-call resident.",
+              "After completing the shadowing shifts, fill out the shift requests & constraints form and send it to the On-Call Schedule Coordinator (form link - coming soon).",
+              "The schedule is published toward the end of the month and shared in the relevant groups. The latest schedule is also in the folder PODIUM > LUAHTORANIM."
+            ],
+            deadlines: "Submit shift requests and constraints by the 15th of each month.",
+            contactRole: "On-Call Schedule Coordinator",
+            tools: ["contactsPage"],
+            tips: ["Coming soon"]
+          },
+          {
+            id: 5,
+            title: "ER Orientation & 2nd On-Call",
+            timeTag: "After ~1 year",
+            summary: "When transitioning between wards after about one year of residency, you complete a structured two-week ER orientation with the ER Director, then begin working as 2nd on-call.",
+            prerequisites: "About one year in residency and transitioning between wards.",
+            steps: [
+              "The final week in your first ward is dedicated to ER orientation.",
+              "The first week in your next ward is also dedicated to ER orientation.",
+              "After orientation, you begin 2nd on-call shifts and cover the ER during morning hours."
+            ],
+            deadlines: "",
+            contactRole: "ER Director",
+            tools: ["erOverlapProtocol"],
+            tips: ["Coming soon"]
+          },
+          {
+            id: 6,
+            title: "Basic Sciences (Madaei Yesod)",
+            timeTag: "Mid-residency (6 months)",
+            summary: "Basic Sciences is a continuous six-month full-time research period. Under Scientific Council rules, one year of the first two years and six consecutive months of the final year must be in the primary specialty - so this rotation takes place mid-residency, subject to departmental scheduling. Your research proposal must be approved by the IMA Scientific Council before starting.",
+            prerequisites: "Complete all mandatory IMA online courses.",
+            steps: [
+              "Complete the free Basic Sciences prep courses on the IMA Online School at least two weeks before the rotation starts.",
+              "After finishing all courses, register for the Zoom orientation (registration opens only after all courses are completed).",
+              "Submit your research proposal to the Scientific Council for approval (only possible after completing all mandatory courses)."
+            ],
+            deadlines: "Courses must be completed at least two weeks before the rotation.",
+            contactRole: "Coming soon",
+            tools: ["imaBasicSciencesCourses", "imaBasicSciencesProposal"],
+            tips: [
+              "Credit for the research period starts only from the date the Scientific Council approves your proposal. Unapproved research is not recognized."
+            ]
+          },
+          {
+            id: 7,
+            title: "Stage A Exam & 1st On-Call in ER",
+            timeTag: "After 24 months (June)",
+            summary: "The Stage A exam is a written multiple-choice exam in Hebrew held once a year in June. After passing, you begin covering ER shifts as 1st on-call.",
+            prerequisites: "Residents who have accumulated 24 months of residency by June 30 of the exam year (in the home department, rotations, or Basic Sciences) are eligible.",
+            steps: [
+              "Register for the exam on the IMA Residents Portal when registration opens in February.",
+              "Take the Stage A exam in June.",
+              "After passing the exam, begin covering ER shifts as 1st on-call."
+            ],
+            deadlines: "Registration opens in February; the exam is held once a year in June (dates are published ~9 months in advance).",
+            contactRole: "Coming soon",
+            tools: ["imaExamsPortal", "imaSyllabus"],
+            tips: [
+              "Stage A is a multiple-choice exam focused on theoretical knowledge - plan a structured study schedule early and practice questions.",
+              "Register as soon as registration opens in February and verify your residency logbook confirms 24 months by June 30."
+            ]
+          },
+          {
+            id: 8,
+            title: "Required Procedures for Stage B",
+            timeTag: "Throughout residency",
+            summary: "Before finishing residency, you must complete a defined number of treatments and procedures. Without them, you cannot sit for Stage B.",
+            prerequisites: "None. Start early and track your progress throughout residency.",
+            stepsIntro: "Complete the procedures in the table and have each one signed by the supervisor/domain lead and the head of the department where it was performed. Finally, the form is also signed and stamped by the Head of your Home Department or the Psychiatric Hospital Director.",
+            steps: [],
+            table: {
+              headers: ["Procedure", "Details", "Required Count"],
+              rows: [
+                ["Psychotherapy", "Long-term psychodynamic therapies, with at least one lasting a full year", "3"],
+                ["Psychotherapeutic treatments", "Supportive, behavioral, cognitive, group, couples/family, or short-term therapy", "2"],
+                ["Electroconvulsive Therapy", "ECT treatment", "15"],
+                ["Forensic evaluations", "Criminal domain", "5"],
+                ["Forensic evaluations", "Civil domain", "3"]
+              ]
+            },
+            deadlines: "",
+            contactRole: "Supervisor / Domain Lead & Department Head",
+            tools: ["imaActionForm", "imaSyllabus", "ectProtocol"],
+            tips: [
+              "Keep a copy of the form and get it signed after each procedure rather than waiting until the end of residency."
+            ]
+          },
+          {
+            id: 9,
+            title: "Stage B Exam",
+            timeTag: "End of residency (up to 4 years post-completion)",
+            summary: "The final board exam of Psychiatry residency. Residents in core specialties may take Stage B up to 4 years after completing residency.",
+            prerequisites: "Passing Stage A, completing all required procedures, and obtaining all required department heads' signatures on the registration form.",
+            steps: [
+              "Ensure all required procedures are completed and signed by supervisors and department heads.",
+              "Register on the IMA Residents Portal, obtain required signatures on the registration form, and complete payment (registration is finalized only after payment and all approvals).",
+              "Departmental tips for Stage B - coming soon."
+            ],
+            deadlines: "Eligible up to 4 years after completing residency. In Psychiatry, required papers/documents must be submitted at least one calendar month before the exam. Exact dates are published on the IMA website.",
+            contactRole: "Coming soon",
+            tools: ["imaExamsPortal", "imaActionForm", "imaSyllabus"],
+            tips: [
+              "In Psychiatry, required papers and documents must be submitted at least one calendar month before the exam - late submission may prevent you from taking the exam.",
+              "Unlike Stage A, Stage B assesses clinical reasoning, judgment, and oral case management - practice mock case presentations with peers and senior psychiatrists.",
+              "Phones and communication devices are strictly prohibited in the exam room, and you must immediately notify the committee if you have a personal acquaintance with an examiner."
+            ]
+          }
+        ],
+        contacts: [
+          { role: "Residency Coordinator", name: "Coming soon", howToReach: "Coming soon", whenToContact: "Kickoff meeting, Prometheus training, medical writing feedback, and ongoing residency support." },
+          { role: "ER Director", name: "Dr. Zoabi (ד\"ר זועבי)", howToReach: "Coming soon", whenToContact: "Coordinating the 2-week ER orientation and transitioning to 2nd on-call shifts." },
+          { role: "On-Call Schedule Coordinator", name: "Bashar (בשאר)", howToReach: "Coming soon", whenToContact: "Submitting shift requests and constraints by the 15th of each month and schedule questions." },
+          { role: "Department Heads", name: "Coming soon", howToReach: "Coming soon", whenToContact: "First-week orientation, daily ward work, and signing off on required Stage B procedures." }
+        ]
+      },
+
+      ru: {
+        dir: "ltr",
+        pageTitle: "PsychPath - Этапы ординатуры по психиатрии (v3.2.0)",
+        brand: "PsychPath",
+        footerTitle: "Этапы ординатуры по психиатрии",
+        footerVersion: "Версия 3.2.0",
+        ui: {
+          menu: "Меню",
+          navHome: "Главная",
+          navMilestones: "Этапы",
+          navToolbox: "Инструменты",
+          navContacts: "Контакты",
+          heroPill: "Карта ординатуры по психиатрии • 9 этапов",
+          roadmapTitle: "Карта этапов ординатуры",
+          roadmapCaption: "Нажмите на любой этап, чтобы открыть подробное руководство и материалы",
+          fullDetailsCta: "Подробнее →",
+          quickToolboxTitle: "Инструменты",
+          quickToolboxSub: "Шаблоны документации, руководства и протоколы",
+          quickContactsTitle: "Контакты",
+          quickContactsSub: "К кому обращаться на каждом этапе",
+          quickActionFormTitle: "Бланк обязательных процедур ↗",
+          quickActionFormSub: "Бланк IMA (הר\"י) для подписей в ходе ординатуры",
+          comingSoon: "Скоро",
+          openNewTab: "Открыть в новой вкладке ↗",
+          goToPage: "Перейти на страницу",
+          milestoneOf: "Этап {id} из {total}",
+          secSummary: "Кратко",
+          secPrereq: "Перед началом",
+          secWhatToDo: "Что нужно сделать",
+          secDeadlines: "Сроки",
+          secContact: "К кому обращаться",
+          contactLinkText: "Контактные данные на странице Контакты",
+          secTools: "Инструменты и ссылки",
+          secTips: "Советы и частые ошибки",
+          prevStep: "← Предыдущий этап: {title}",
+          backToMap: "← Вернуться к карте этапов",
+          nextStep: "Следующий этап: {title} →",
+          goToToolbox: "Перейти к инструментам →",
+          toolboxTitle: "Инструменты",
+          toolboxSub: "Все шаблоны, руководства, протоколы и бланки в одном месте.",
+          contactsTitle: "Контакты",
+          contactsSub: "Основные контактные лица в ходе ординатуры.",
+          colRole: "Должность",
+          colName: "Имя",
+          colReach: "Как связаться",
+          colWhen: "По каким вопросам обращаться",
+          fullDocBtn: "Открыть полный документ ↗"
+        },
+        home: {
+          title: "Этапы ординатуры",
+          subtitle: "Ваш гид по всем этапам ординатуры по психиатрии - от вводной недели до экзамена Этапа B (Шлав Бет)",
+          intro: "Здесь собрано все, что нужно делать на каждом этапе ординатуры: когда, у кого получать подтверждение и где найти шаблоны. Нажмите на любой этап на маршруте, чтобы открыть руководство."
+        },
+        resources: {
+          admissionTemplate: { title: "Шаблон первичного осмотра (Кабала)", why: "Шаблон и пример оформления поступления пациента.", linkKey: "admissionTemplate" },
+          soapTemplate: { title: "Шаблон ежедневного дневника (SOAP)", why: "Шаблон и пример ведения ежедневной записи по системе SOAP.", linkKey: "soapTemplate" },
+          dischargeTemplate: { title: "Шаблон выписного эпикриза", why: "Структура выписного письма, раздел за разделом.", linkKey: "dischargeTemplate" },
+          interviewGuide: { title: "Интервью с психиатрическим пациентом", why: "Основные принципы проведения первой беседы с пациентом.", linkKey: "interviewGuide" },
+          newPatientOrder: { title: "Прием нового пациента: порядок действий", why: "Что и в какой последовательности делать при поступлении пациента в отделение.", linkKey: "newPatientOrder" },
+          ectProtocol: { title: "Протокол ЭСТ (ECT)", why: "Рабочий протокол проведения электросудорожной терапии (ECT).", linkKey: "ectProtocol" },
+          leponexProtocol: { title: "Протокол Лепонекс (Клозапин)", why: "Протокол назначения и мониторинга терапии Лепонексом (клозапином).", linkKey: "leponexProtocol" },
+          positionPapers: { title: "Позиционные документы", why: "Подборка профессиональных рекомендаций и позиционных документов.", linkKey: "positionPapers" },
+          erOverlapProtocol: { title: "Протокол стажировки в приемном покое", why: "Инструкции и порядок действий перед началом дежурств вторым дежурным.", linkKey: "erOverlapProtocol" },
+          imaSyllabus: { title: "Актуальный силлабус по психиатрии (IMA / הר\"י)", why: "Сроки ординатуры, ротации и обязательные процедуры на сайте IMA (включая обновления 2026 года).", linkKey: "imaSyllabus" },
+          imaExamsPortal: { title: "Портал ординаторов и запись на экзамены (IMA)", why: "Регистрация на экзамены Шлав Алеф и Шлав Бет, даты, условия допуска и правила Научного совета.", linkKey: "imaExamsPortal" },
+          imaActionForm: { title: "Бланк обязательных процедур по психиатрии (IMA)", why: "Список процедур, которые необходимо выполнить до Шлав Бет, с полями для подписей.", linkKey: "imaActionForm" },
+          imaBasicSciencesProposal: { title: "Подача исследовательского предложения (Madaei Yesod)", why: "Информация о периоде фундаментальных наук, необходимых документах и структуре предложения.", linkKey: "imaBasicSciencesProposal" },
+          imaBasicSciencesCourses: { title: "Обязательные онлайн-курсы подготовки к Madaei Yesod (IMA)", why: "Бесплатные онлайн-курсы, обязательные до подачи исследовательского предложения. Требуется личный вход.", linkKey: "imaBasicSciencesCourses" },
+          contactsPage: { title: "Контакты", why: "Список должностей, имен и способов связи в ходе ординатуры.", internalRoute: "contacts" }
+        },
+        toolboxCategories: [
+          { title: "Шаблоны документации", items: ["admissionTemplate", "soapTemplate", "dischargeTemplate"] },
+          { title: "Руководства", items: ["interviewGuide", "newPatientOrder"] },
+          { title: "Протоколы", items: ["ectProtocol", "leponexProtocol", "positionPapers", "erOverlapProtocol"] },
+          { title: "Бланки и внешние ссылки", items: ["imaSyllabus", "imaExamsPortal", "imaActionForm", "imaBasicSciencesProposal", "imaBasicSciencesCourses"] }
+        ],
+        milestones: [
+          {
+            id: 1,
+            title: "Первая неделя: ориентация",
+            timeTag: "Неделя 1",
+            summary: "В первую неделю вы знакомитесь с больницей и коллегами, с которыми будете работать.",
+            prerequisites: "",
+            steps: ["Обход всех отделений больницы.", "Знакомство с заведующими отделениями."],
+            deadlines: "",
+            contactRole: "Ответственный за ординаторов",
+            tools: ["contactsPage"],
+            tips: ["Скоро"]
+          },
+          {
+            id: 2,
+            title: "Вводная встреча и система Prometheus",
+            timeTag: "Дни 3-4",
+            summary: "Организационная встреча с ответственным за ординаторов и разбор работы в системе Prometheus.",
+            prerequisites: "Самостоятельно ознакомиться с базовыми функциями системы до встречи.",
+            steps: [
+              "Назначить встречу с ответственным за ординаторов через 3-4 дня после начала ординатуры.",
+              "На встрече разбираются основные функции Prometheus и практические нюансы работы."
+            ],
+            deadlines: "",
+            contactRole: "Ответственный за ординаторов",
+            tools: [],
+            tips: ["Скоро"]
+          },
+          {
+            id: 3,
+            title: "Медицинская документация",
+            timeTag: "Месяц 1",
+            summary: "В первый месяц вы учитесь вести медицинскую документацию с соблюдением этических норм и медико-правовых требований.",
+            prerequisites: "",
+            steps: [
+              "Изучить примеры шаблонов: поступление (Кабала), ежедневный осмотр (SOAP) и выписной эпикриз.",
+              "Самостоятельно написать минимум по одному документу каждого из трех типов.",
+              "Разобрать написанные документы вместе с ответственным за ординаторов."
+            ],
+            deadlines: "",
+            contactRole: "Ответственный за ординаторов",
+            tools: ["interviewGuide", "newPatientOrder", "admissionTemplate", "soapTemplate", "dischargeTemplate"],
+            tips: [
+              "Беседа с пациентом должна оставаться естественной и плавной, а не превращаться в формальный чек-лист.",
+              "По итогам интервью обязательно оформляется полный психический статус."
+            ]
+          },
+          {
+            id: 4,
+            title: "Дежурства в отделении",
+            timeTag: "Месяцы 4-6",
+            summary: "Между четвертым и шестым месяцем ординатуры начинаются дежурства в отделении. Перед этим необходимо пройти три ознакомительных дежурства.",
+            prerequisites: "Пройти три подготовительных дежурства в паре с опытным дежурным врачом.",
+            steps: [
+              "Пройти два дежурства вместе с третьим дежурным.",
+              "Пройти одно дежурство вместе со вторым дежурным.",
+              "После завершения стажировки заполнить форму пожеланий и ограничений и отправить ее ответственному за график дежурств (ссылка на форму - скоро).",
+              "График дежурств публикуется ближе к концу месяца и рассылается в рабочих группах. Актуальный график также находится в папке PODIUM > LUAHTORANIM."
+            ],
+            deadlines: "Пожелания и ограничения подаются до 15-го числа каждого месяца.",
+            contactRole: "Ответственный за график дежурств",
+            tools: ["contactsPage"],
+            tips: ["Скоро"]
+          },
+          {
+            id: 5,
+            title: "Стажировка в приемном покое и второй дежурный",
+            timeTag: "Примерно через год",
+            summary: "При переходе между отделениями, примерно через год ординатуры, проходит двухнедельная стажировка с заведующим приемным покоем, после чего начинается работа вторым дежурным.",
+            prerequisites: "Около года ординатуры и переход между отделениями.",
+            steps: [
+              "Последняя неделя в первом отделении посвящена стажировке в приемном покое.",
+              "Первая неделя в следующем отделении также посвящена стажировке в приемном покое.",
+              "После стажировки начинаются дежурства вторым дежурным с работой в приемном покое в утренние часы."
+            ],
+            deadlines: "",
+            contactRole: "Заведующий приемным покоем",
+            tools: ["erOverlapProtocol"],
+            tips: ["Скоро"]
+          },
+          {
+            id: 6,
+            title: "Фундаментальные науки (Madaei Yesod)",
+            timeTag: "Середина ординатуры (6 месяцев)",
+            summary: "Период фундаментальных наук - это шесть непрерывных месяцев полной занятости, посвященных исследовательской работе. По правилам Научного совета один год из первых двух лет и шесть непрерывных месяцев последнего года должны проходить по основной специальности, поэтому ротация обычно проходит в середине ординатуры по согласованию с отделением. Исследовательское предложение должно быть утверждено Научным советом IMA (הר\"י) до начала работы.",
+            prerequisites: "Пройти все обязательные онлайн-курсы IMA (הר\"י).",
+            steps: [
+              "Пройти бесплатные подготовительные курсы в онлайн-школе IMA минимум за две недели до начала ротации.",
+              "После завершения всех курсов записаться на инструктаж в Zoom (запись открывается только после прохождения всех курсов).",
+              "Подать исследовательское предложение на утверждение в Научный совет (возможно только после успешного завершения всех курсов)."
+            ],
+            deadlines: "Курсы должны быть завершены минимум за две недели до начала ротации.",
+            contactRole: "Скоро",
+            tools: ["imaBasicSciencesCourses", "imaBasicSciencesProposal"],
+            tips: [
+              "Зачет периода исследования начинается только с даты утверждения предложения Научным советом. Неутвержденное исследование не засчитывается."
+            ]
+          },
+          {
+            id: 7,
+            title: "Экзамен Шлав Алеф и первый дежурный в приемном покое",
+            timeTag: "После 24 месяцев (июнь)",
+            summary: "Экзамен Шлав Алеф - письменный тест с множественным выбором (на иврите), который проводится раз в год в июне. После успешной сдачи вы начинаете дежурить в приемном покое первым дежурным.",
+            prerequisites: "К экзамену допускаются ординаторы, которые к 30 июня года экзамена набрали 24 месяца ординатуры (в базовом отделении, на ротациях или в Madaei Yesod).",
+            steps: [
+              "Зарегистрироваться на экзамен на портале ординаторов IMA при открытии записи в феврале.",
+              "Сдать экзамен Шлав Алеф в июне.",
+              "После успешной сдачи начать дежурства в приемном покое первым дежурным."
+            ],
+            deadlines: "Регистрация открывается в феврале; экзамен проходит раз в год в июне (даты публикуются примерно за 9 месяцев).",
+            contactRole: "Скоро",
+            tools: ["imaExamsPortal", "imaSyllabus"],
+            tips: [
+              "Шлав Алеф - это тестовый экзамен, проверяющий теоретические знания: важно заранее составить план подготовки и тренироваться на вопросах.",
+              "Рекомендуется регистрироваться сразу после открытия записи в феврале и проверить, что книжка ординатора подтверждает 24 месяца стажа к 30 июня."
+            ]
+          },
+          {
+            id: 8,
+            title: "Обязательные процедуры перед Шлав Бет",
+            timeTag: "В течение всей ординатуры",
+            summary: "До окончания ординатуры необходимо выполнить установленное количество процедур и видов терапии. Без этого к экзамену Шлав Бет не допускают.",
+            prerequisites: "Нет. Лучше начинать заранее и вести учет на протяжении всей ординатуры.",
+            stepsIntro: "Выполнить процедуры из таблицы и получить подпись куратора/ответственного за направление и заведующего отделением, где выполнялась процедура. В конце бланк также подписывается и заверяется печатью заведующего базовым отделением или директора психиатрической больницы.",
+            steps: [],
+            table: {
+              headers: ["Процедура", "Описание", "Необходимое количество"],
+              rows: [
+                ["Психотерапия", "Длительная психодинамическая терапия, минимум один случай длительностью не менее года", "3"],
+                ["Психотерапевтические вмешательства", "Поддерживающая, поведенческая, когнитивная, групповая, парная/семейная или краткосрочная терапия", "2"],
+                ["Электросудорожная терапия", "Процедуры ЭСТ (ECT)", "15"],
+                ["Судебно-психиатрические заключения", "В уголовной сфере", "5"],
+                ["Судебно-психиатрические заключения", "В гражданской сфере", "3"]
+              ]
+            },
+            deadlines: "",
+            contactRole: "Куратор / ответственный за направление и заведующий отделением",
+            tools: ["imaActionForm", "imaSyllabus", "ectProtocol"],
+            tips: [
+              "Храните копию бланка и собирайте подписи сразу после каждой процедуры, не откладывая до конца ординатуры."
+            ]
+          },
+          {
+            id: 9,
+            title: "Экзамен Шлав Бет",
+            timeTag: "Конец ординатуры (до 4 лет после завершения)",
+            summary: "Итоговый экзамен ординатуры по психиатрии. Сдавать Шлав Бет по базовым специальностям можно в течение 4 лет после окончания ординатуры.",
+            prerequisites: "Сданный экзамен Шлав Алеф, выполненные обязательные процедуры и подписи всех необходимых руководителей на регистрационном бланке.",
+            steps: [
+              "Убедиться, что все обязательные процедуры выполнены и подписаны кураторами и заведующими отделениями.",
+              "Зарегистрироваться на портале ординаторов IMA, собрать подписи руководителей и оплатить взнос (запись подтверждается только после оплаты и всех согласований).",
+              "Рекомендации отделения по подготовке к Шлав Бет - скоро."
+            ],
+            deadlines: "Можно сдавать в течение 4 лет после окончания ординатуры. По психиатрии работы/документы необходимо подать минимум за один календарный месяц до экзамена. Даты публикуются на сайте IMA.",
+            contactRole: "Скоро",
+            tools: ["imaExamsPortal", "imaActionForm", "imaSyllabus"],
+            tips: [
+              "По психиатрии обязательные работы и документы нужно подать минимум за календарный месяц до экзамена - опоздание может лишить допуска.",
+              "В отличие от Шлав Алеф, Шлав Бет проверяет клиническое мышление и устное ведение случаев - полезно заранее тренировать разбор кейсов с коллегами и старшими врачами.",
+              "В день экзамена запрещено проносить телефоны и средства связи в экзаменационную комнату, а при личном знакомстве с кем-то из экзаменаторов необходимо сразу сообщить комиссии."
+            ]
+          }
+        ],
+        contacts: [
+          { role: "Ответственный за ординаторов", name: "Скоро", howToReach: "Скоро", whenToContact: "Вводная встреча, обучение Prometheus, разбор медицинской документации и текущее сопровождение." },
+          { role: "Заведующий приемным покоем", name: "Д-р Зоаби (ד\"ר זועבי)", howToReach: "Скоро", whenToContact: "Координация двухнедельной стажировки в приемном покое и переход к дежурствам вторым дежурным." },
+          { role: "Ответственный за график дежурств", name: "Башар (בשאר)", howToReach: "Скоро", whenToContact: "Подача пожеланий и ограничений по дежурствам до 15-го числа каждого месяца и вопросы по графику." },
+          { role: "Заведующие отделениями", name: "Скоро", howToReach: "Скоро", whenToContact: "Знакомство в первую неделю, текущая работа в отделении и подписи по процедурам для Шлав Бет." }
+        ]
+      },
+
+      ar: {
+        dir: "rtl",
+        pageTitle: "PsychPath - محطات التخصص في الطب النفسي (v3.2.0)",
+        brand: "محطات التخصص",
+        footerTitle: "محطات التخصص في الطب النفسي",
+        footerVersion: "الإصدار 3.2.0",
+        ui: {
+          menu: "القائمة",
+          navHome: "الرئيسية",
+          navMilestones: "المحطات",
+          navToolbox: "صندوق الأدوات",
+          navContacts: "جهات الاتصال",
+          heroPill: "خريطة التخصص في الطب النفسي • 9 محطات",
+          roadmapTitle: "خريطة محطات التخصص",
+          roadmapCaption: "اضغط على أي محطة لفتح إرشاداتها وأدواتها",
+          fullDetailsCta: "للتفاصيل الكاملة ←",
+          quickToolboxTitle: "صندوق الأدوات",
+          quickToolboxSub: "نماذج الكتابة، الأدلة والبروتوكولات",
+          quickContactsTitle: "جهات الاتصال",
+          quickContactsSub: "لمن تتوجه في كل مرحلة",
+          quickActionFormTitle: "نموذج الإجراءات المطلوبة ↗",
+          quickActionFormSub: "نموذج نقابة الأطباء (הר\"י) للتوقيع خلال التخصص",
+          comingSoon: "قريباً",
+          openNewTab: "فتح في علامة تبويب جديدة ↗",
+          goToPage: "الانتقال إلى الصفحة",
+          milestoneOf: "المحطة {id} من {total}",
+          secSummary: "باختصار",
+          secPrereq: "قبل أن تبدأ",
+          secWhatToDo: "ماذا تفعل",
+          secDeadlines: "المواعيد النهائية",
+          secContact: "لمن تتوجه",
+          contactLinkText: "لتفاصيل التواصل في صفحة جهات الاتصال",
+          secTools: "الأدوات والروابط",
+          secTips: "نصائح وأخطاء شائعة",
+          prevStep: "→ المرحلة السابقة: {title}",
+          backToMap: "→ العودة إلى خريطة المحطات",
+          nextStep: "المرحلة التالية: {title} ←",
+          goToToolbox: "الانتقال إلى صندوق الأدوات ←",
+          toolboxTitle: "صندوق الأدوات",
+          toolboxSub: "جميع النماذج والأدلة والبروتوكولات والاستمارات في مكان واحد.",
+          contactsTitle: "جهات الاتصال",
+          contactsSub: "تفاصيل التواصل مع الجهات الرئيسية خلال التخصص.",
+          colRole: "المنصب",
+          colName: "الاسم",
+          colReach: "طريقة التواصل",
+          colWhen: "متى تتواصل معه",
+          fullDocBtn: "للمستند الكامل ↗"
+        },
+        home: {
+          title: "محطات التخصص",
+          subtitle: "دليلك لجميع مراحل التخصص في الطب النفسي - من أسبوع التوجيه وحتى امتحان المرحلة ب (شلاف ب)",
+          intro: "ستجد هنا ما يجب فعله في كل مرحلة من مراحل التخصص، ومتى، ومن يمنح الموافقة، وأين توجد النماذج. اضغط على أي محطة على المسار لفتح دليلها."
+        },
+        resources: {
+          admissionTemplate: { title: "نموذج قبول مريض", why: "نموذج ومثال لكتابة تقرير قبول مريض في القسم.", linkKey: "admissionTemplate" },
+          soapTemplate: { title: "نموذج المتابعة الطبية اليومية (SOAP)", why: "نموذج ومثال لكتابة المتابعة اليومية وفق منهجية SOAP.", linkKey: "soapTemplate" },
+          dischargeTemplate: { title: "نموذج ملخص التسريح", why: "هيكل رسالة التسريح قسماً تلو الآخر.", linkKey: "dischargeTemplate" },
+          interviewGuide: { title: "المقابلة مع المريض النفسي", why: "نقاط أساسية للتعامل مع المحادثة الأولى مع المريض.", linkKey: "interviewGuide" },
+          newPatientOrder: { title: "استقبال مريض جديد: ترتيب الإجراءات", why: "ماذا تفعل، وبأي ترتيب، عند وصول مريض جديد إلى القسم.", linkKey: "newPatientOrder" },
+          ectProtocol: { title: "بروتوكول العلاج بالصدمات الكهربائية (ECT)", why: "بروتوكول العمل للعلاج بالصدمات الكهربائية (ECT).", linkKey: "ectProtocol" },
+          leponexProtocol: { title: "بروتوكول ليبونيكس (كلوزابين)", why: "بروتوكول العمل والمتابعة للعلاج بدواء ليبونيكس (كلوزابين).", linkKey: "leponexProtocol" },
+          positionPapers: { title: "أوراق موقف", why: "مجموعة أوراق موقف وتوجيهات مهنية ذات صلة بالتخصص.", linkKey: "positionPapers" },
+          erOverlapProtocol: { title: "بروتوكول التدريب في الطوارئ", why: "إرشادات وترتيب الإجراءات للتدريب في الطوارئ قبل بدء العمل كمناوب ثانٍ.", linkKey: "erOverlapProtocol" },
+          imaSyllabus: { title: "منهج الطب النفسي المحدث (نقابة الأطباء הר\"י)", why: "تفاصيل مدة التخصص والدورات والإجراءات المطلوبة على موقع نقابة الأطباء (بما في ذلك تحديثات منهج 2026).", linkKey: "imaSyllabus" },
+          imaExamsPortal: { title: "بوابة الأطباء المقيمين والتسجيل للامتحانات (הר\"י)", why: "التسجيل لامتحاني المرحلة أ والمرحلة ب، المواعيد، الأهلية وتعليمات المجلس العلمي.", linkKey: "imaExamsPortal" },
+          imaActionForm: { title: "نموذج الإجراءات المطلوبة في الطب النفسي (הר\"י)", why: "قائمة الإجراءات التي يجب إتمامها قبل المرحلة ب مع خانات للتوقيع.", linkKey: "imaActionForm" },
+          imaBasicSciencesProposal: { title: "تقديم مقترح بحث للعلوم الأساسية (הר\"י)", why: "شرح حول فترة العلوم الأساسية، المستندات المطلوبة وبنية مقترح البحث.", linkKey: "imaBasicSciencesProposal" },
+          imaBasicSciencesCourses: { title: "الدورات الإلزامية للتحضير للعلوم الأساسية (المدرسة الإلكترونية لـ הר\"י)", why: "دورات إلكترونية مجانية يجب إتمامها قبل تقديم مقترح البحث. يتطلب تسجيل دخول شخصي.", linkKey: "imaBasicSciencesCourses" },
+          contactsPage: { title: "جهات الاتصال", why: "قائمة المناصب والأسماء وطرق التواصل الرئيسية خلال التخصص.", internalRoute: "contacts" }
+        },
+        toolboxCategories: [
+          { title: "نماذج الكتابة", items: ["admissionTemplate", "soapTemplate", "dischargeTemplate"] },
+          { title: "أدلة إرشادية", items: ["interviewGuide", "newPatientOrder"] },
+          { title: "بروتوكولات", items: ["ectProtocol", "leponexProtocol", "positionPapers", "erOverlapProtocol"] },
+          { title: "استمارات وروابط خارجية", items: ["imaSyllabus", "imaExamsPortal", "imaActionForm", "imaBasicSciencesProposal", "imaBasicSciencesCourses"] }
+        ],
+        milestones: [
+          {
+            id: 1,
+            title: "الأسبوع الأول: التوجيه والتعارف",
+            timeTag: "الأسبوع 1",
+            summary: "في الأسبوع الأول تتعرف على المستشفى والأشخاص الذين ستعمل معهم.",
+            prerequisites: "",
+            steps: ["جولة في جميع الأقسام.", "التعرف على مدراء الأقسام المختلفة."],
+            deadlines: "",
+            contactRole: "المسؤول عن الأطباء المقيمين",
+            tools: ["contactsPage"],
+            tips: ["قريباً"]
+          },
+          {
+            id: 2,
+            title: "الاجتماع الافتتاحي ونظام Prometheus",
+            timeTag: "الأيام 3-4",
+            summary: "اجتماع منظم مع المسؤول عن الأطباء المقيمين ومراجعة لنظام Prometheus الطبي.",
+            prerequisites: "التعرف على النظام بشكل أساسي بنفسك قبل الاجتماع.",
+            steps: [
+              "تحديد موعد اجتماع مع المسؤول عن الأطباء المقيمين بعد 3 إلى 4 أيام من بدء التخصص.",
+              "خلال الاجتماع يتم استعراض الوظائف الأساسية لنظام Prometheus وأهم الملاحظات للعمل عليه."
+            ],
+            deadlines: "",
+            contactRole: "المسؤول عن الأطباء المقيمين",
+            tools: [],
+            tips: ["قريباً"]
+          },
+          {
+            id: 3,
+            title: "الكتابة الطبية",
+            timeTag: "الشهر 1",
+            summary: "في الشهر الأول تتعلم كتابة السجل الطبي وفقاً لقواعد الأخلاقيات الطبية والمتطلبات الطبية القانونية.",
+            prerequisites: "",
+            steps: [
+              "الاطلاع على النماذج الاسترشادية: القبول، المتابعة الطبية اليومية (SOAP)، ورسالة التسريح.",
+              "كتابة كل نوع من المستندات الثلاثة بنفسك مرة واحدة على الأقل.",
+              "مراجعة ما كتبته مع المسؤول عن الأطباء المقيمين."
+            ],
+            deadlines: "",
+            contactRole: "المسؤول عن الأطباء المقيمين",
+            tools: ["interviewGuide", "newPatientOrder", "admissionTemplate", "soapTemplate", "dischargeTemplate"],
+            tips: [
+              "أثناء المقابلة، يجب أن تبقى المحادثة سلسة وطبيعية وألا تتحول إلى قائمة تدقيق جامدة.",
+              "في نهاية المقابلة يجب توثيق فحص الحالة النفسية (Mental Status Examination) بشكل كامل."
+            ]
+          },
+          {
+            id: 4,
+            title: "مناوبات القسم",
+            timeTag: "الأشهر 4-6",
+            summary: "بين الشهر الرابع والسادس من التخصص تبدأ مناوبات القسم، ويسبقها إتمام ثلاث مناوبات تدريبية مرافقة.",
+            prerequisites: "إتمام ثلاث مناوبات تدريبية مرافقة مع طبيب مناوب ذي خبرة.",
+            steps: [
+              "إتمام مناوبتين بمرافقة المناوب الثالث.",
+              "إتمام مناوبة واحدة بمرافقة المناوب الثاني.",
+              "بعد إنهاء التدريب، تعبئة نموذج الطلبات والقيود وإرساله إلى مسؤول جدول المناوبات (رابط النموذج - قريباً).",
+              "يُنشر جدول المناوبات قرب نهاية الشهر ويُرسل في المجموعات المختلفة. يمكن أيضاً العثور على الجدول المحدث في المجلد PODIUM > LUAHTORANIM."
+            ],
+            deadlines: "تُقدم الطلبات والقيود حتى تاريخ 15 من كل شهر.",
+            contactRole: "مسؤول جدول المناوبات",
+            tools: ["contactsPage"],
+            tips: ["قريباً"]
+          },
+          {
+            id: 5,
+            title: "التدريب في الطوارئ والمناوب الثاني",
+            timeTag: "بعد حوالي سنة",
+            summary: "عند الانتقال بين الأقسام بعد حوالي سنة من التخصص، تخضع لفترة تدريب منظمة لمدة أسبوعين مع مدير الطوارئ، ثم تبدأ العمل كمناوب ثانٍ.",
+            prerequisites: "حوالي سنة في التخصص والانتقال بين الأقسام.",
+            steps: [
+              "الأسبوع الأخير في القسم الأول مخصص للتدريب في الطوارئ.",
+              "الأسبوع الأول في القسم التالي مخصص أيضاً للتدريب في الطوارئ.",
+              "بعد التدريب تبدأ المناوبات كمناوب ثانٍ، وتغطي الطوارئ في ساعات الصباح."
+            ],
+            deadlines: "",
+            contactRole: "مدير الطوارئ",
+            tools: ["erOverlapProtocol"],
+            tips: ["قريباً"]
+          },
+          {
+            id: 6,
+            title: "العلوم الأساسية (مداعي يسود)",
+            timeTag: "منتصف التخصص (6 أشهر)",
+            summary: "فترة العلوم الأساسية هي ستة أشهر متواصلة بدوام كامل لإجراء عمل بحثي. وفقاً لقواعد المجلس العلمي، يجب قضاء سنة واحدة من أول سنتين وستة أشهر متواصلة من السنة الأخيرة في التخصص الرئيسي - لذلك تُجرى هذه الفترة في منتصف التخصص وفقاً لجدولة القسم. يجب الحصول على موافقة المجلس العلمي في نقابة الأطباء (הר\"י) على مقترح البحث قبل البدء.",
+            prerequisites: "إتمام جميع الدورات الإلكترونية الإلزامية لنقابة الأطباء (הר\"י).",
+            steps: [
+              "إتمام دورات التحضير للعلوم الأساسية المجانية في المدرسة الإلكترونية لنقابة الأطباء قبل أسبوعين على الأقل من بدء الفترة.",
+              "بعد إتمام جميع الدورات، التسجيل للإرشاد عبر Zoom (لا يمكن التسجيل إلا بعد إتمام جميع الدورات).",
+              "تقديم مقترح البحث لموافقة المجلس العلمي (متاح فقط بعد إتمام جميع الدورات الإلزامية بنجاح)."
+            ],
+            deadlines: "تُستكمل الدورات قبل أسبوعين على الأقل من بدء الفترة.",
+            contactRole: "قريباً",
+            tools: ["imaBasicSciencesCourses", "imaBasicSciencesProposal"],
+            tips: [
+              "يُحتسب الاعتراف بفترة البحث فقط من تاريخ موافقة المجلس العلمي على المقترح. البحث غير المعتمد لا يُحتسب."
+            ]
+          },
+          {
+            id: 7,
+            title: "امتحان المرحلة أ والمناوب الأول في الطوارئ",
+            timeTag: "بعد 24 شهراً (حزيران / يونيو)",
+            summary: "امتحان المرحلة أ (شلاف أ) هو امتحان كتابي (اختيار من متعدد بالعبرية) يُعقد مرة واحدة سنوياً في شهر حزيران/يونيو. بعد اجتيازه بنجاح، تبدأ بتغطية مناوبات الطوارئ كمناوب أول.",
+            prerequisites: "يحق التقدم للامتحان للأطباء المقيمين الذين أتموا 24 شهر تخصص حتى 30 حزيران من سنة الامتحان (في القسم الأم، الدورات، أو العلوم الأساسية).",
+            steps: [
+              "التسجيل للامتحان عبر بوابة الأطباء المقيمين في موقع نقابة الأطباء (הר\"י) عند فتح التسجيل خلال شهر شباط/فبراير.",
+              "التقدم لامتحان المرحلة أ الذي يُعقد في شهر حزيران/يونيو.",
+              "بعد اجتياز الامتحان بنجاح، تبدأ مناوبات الطوارئ كمناوب أول."
+            ],
+            deadlines: "يُفتح التسجيل خلال شباط/فبراير؛ ويُعقد الامتحان مرة سنوياً في حزيران/يونيو (تُنشر المواعيد قبل نحو 9 أشهر).",
+            contactRole: "قريباً",
+            tools: ["imaExamsPortal", "imaSyllabus"],
+            tips: [
+              "امتحان المرحلة أ يركز على المعرفة النظرية بنظام الاختيار من متعدد - من المهم وضع جدول دراسة منظم مسبقاً والتدرب على حل الأسئلة.",
+              "يُنصح بالتسجيل فور فتح باب التسجيل في فبراير والتأكد من أن دفتر التخصص محدث ويؤكد إتمام 24 شهراً حتى 30 يونيو."
+            ]
+          },
+          {
+            id: 8,
+            title: "الإجراءات المطلوبة قبل المرحلة ب",
+            timeTag: "طوال فترة التخصص",
+            summary: "قبل نهاية التخصص يجب إتمام عدد محدد من العلاجات والإجراءات. بدونها لا يمكن التقدم لامتحان المرحلة ب.",
+            prerequisites: "لا يوجد. يُفضل البدء مبكراً والمتابعة طوال فترة التخصص.",
+            stepsIntro: "إتمام الإجراءات الواردة في الجدول، والحصول على توقيع المرشد أو المسؤول عن المجال ومدير القسم الذي نُفذ فيه الإجراء. وفي النهاية يُوقع النموذج ويُختم أيضاً من قبل مدير القسم الأم أو مدير مستشفى الطب النفسي.",
+            steps: [],
+            table: {
+              headers: ["الإجراء", "التفاصيل", "العدد المطلوب"],
+              rows: [
+                ["العلاج النفسي", "علاجات ديناميكية طويلة الأمد، يستمر واحد منها على الأقل لمدة سنة", "3"],
+                ["علاجات نفسية متنوعة", "علاج داعم، سلوكي، معرفي، جماعي، زوجي أو عائلي، أو علاج قصير الأمد", "2"],
+                ["العلاج بالصدمات الكهربائية", "علاج ECT", "15"],
+                ["تقارير طبية قضائية", "في المجال الجنائي", "5"],
+                ["تقارير طبية قضائية", "في المجال المدني", "3"]
+              ]
+            },
+            deadlines: "",
+            contactRole: "المرشد أو المسؤول عن المجال، ومدير القسم",
+            tools: ["imaActionForm", "imaSyllabus", "ectProtocol"],
+            tips: [
+              "احتفظ بنسخة من النموذج واحصل على التوقيع بعد كل إجراء مباشرة، ولا تنتظر حتى نهاية التخصص."
+            ]
+          },
+          {
+            id: 9,
+            title: "امتحان المرحلة ب (شلاف ب)",
+            timeTag: "نهاية التخصص (حتى 4 سنوات بعد إنهائه)",
+            summary: "الامتحان النهائي للتخصص في الطب النفسي. يمكن التقدم لامتحانات المرحلة ب في التخصصات الأساسية حتى 4 سنوات من موعد إنهاء التخصص.",
+            prerequisites: "اجتياز امتحان المرحلة أ، إتمام جميع الإجراءات المطلوبة، والحصول على تواقيع جميع المدراء المعنيين على نموذج التسجيل.",
+            steps: [
+              "التأكد من إتمام جميع الإجراءات المطلوبة وتوقيع المرشدين ومدراء الأقسام على النموذج.",
+              "التسجيل للامتحان عبر بوابة الأطباء المقيمين في نقابة الأطباء (הר\"י)، وتوقيع المدراء المطلوبين وتسديد الرسوم (لا يكتمل التسجيل إلا بعد الدفع واستيفاء جميع الموافقات).",
+              "ملاحظات القسم للتحضير للمرحلة ب - قريباً."
+            ],
+            deadlines: "يمكن التقدم حتى 4 سنوات بعد إنهاء التخصص. في الطب النفسي يجب تقديم الأبحاث/المستندات المطلوبة قبل شهر تقويمي واحد على الأقل من موعد الامتحان. تُنشر المواعيد على موقع نقابة الأطباء.",
+            contactRole: "قريباً",
+            tools: ["imaExamsPortal", "imaActionForm", "imaSyllabus"],
+            tips: [
+              "في الطب النفسي يجب تقديم الأبحاث والمستندات المطلوبة قبل شهر تقويمي واحد من موعد الامتحان - التأخير قد يمنعك من دخول الامتحان.",
+              "على عكس المرحلة أ، يقيس امتحان المرحلة ب التفكير السريري واتخاذ القرار وإدارة الحالات شفهياً - يُنصح بالتدرب على محاكاة عرض الحالات مع الزملاء والأطباء الكبار.",
+              "في يوم الامتحان يُمنع إدخال الهواتف أو أجهزة الاتصال إلى قاعة الامتحان، ويجب إبلاغ اللجنة فوراً في حال وجود معرفة شخصية بأحد الممتحنين."
+            ]
+          }
+        ],
+        contacts: [
+          { role: "المسؤول عن الأطباء المقيمين", name: "قريباً", howToReach: "قريباً", whenToContact: "الاجتماع الافتتاحي، التدريب على Prometheus، المرافقة في الكتابة الطبية والمتابعة المستمرة." },
+          { role: "مدير الطوارئ", name: "د. زعبي (ד\"ר זועבי)", howToReach: "قريباً", whenToContact: "تنسيق فترة التدريب في الطوارئ (أسبوعان) والانتقال لمناوبات المناوب الثاني." },
+          { role: "مسؤول جدول المناوبات", name: "بشار (בשאר)", howToReach: "قريباً", whenToContact: "تقديم الطلبات والقيود للمناوبات حتى 15 من كل شهر والاستفسارات حول الجدول." },
+          { role: "مدراء الأقسام", name: "قريباً", howToReach: "قريباً", whenToContact: "التعارف في الأسبوع الأول، العمل اليومي في القسم والتوقيع على الإجراءات المطلوبة للمرحلة ب." }
+        ]
+      }
+    };
+
+    /* =========================================================
+       3. ניהול שפה נוכחית (ברירת מחדל תמיד עברית)
+       ========================================================= */
+    let currentLang = "he";
+    let currentRoute = "home";
+
+    function getData() {
+      return TRANSLATIONS[currentLang] || TRANSLATIONS.he;
+    }
+
+    function applyLanguageChrome() {
+      const data = getData();
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = data.dir;
+      document.title = data.pageTitle;
+
+      document.getElementById("brandText").textContent = data.brand;
+      document.getElementById("menuToggleText").textContent = data.ui.menu;
+      document.getElementById("navHome").textContent = data.ui.navHome;
+      document.getElementById("navMilestones").textContent = data.ui.navMilestones;
+      document.getElementById("navToolbox").textContent = data.ui.navToolbox;
+      document.getElementById("navContacts").textContent = data.ui.navContacts;
+      document.getElementById("footerTitle").textContent = data.footerTitle;
+      document.getElementById("footerVersion").textContent = data.footerVersion;
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === currentLang);
+      });
+
+      populateMilestonesDropdown();
+    }
+
+    function setLanguage(lang) {
+      if (!TRANSLATIONS[lang]) return;
+      currentLang = lang;
+      applyLanguageChrome();
+      renderRoute(currentRoute);
+    }
+
+    /* =========================================================
+       4. פונקציות עזר לבניית HTML בטוח וקישורים
+       ========================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function isPlaceholderLink(url) {
+      const val = String(url || "").trim();
+      return !val || val.startsWith("[להשלים") || val.startsWith("בקרוב");
+    }
+
+    function renderResourceCard(resourceKey) {
+      const data = getData();
+      const item = data.resources[resourceKey];
+      if (!item) return "";
+
+      let actionHtml = "";
+      if (item.internalRoute) {
+        actionHtml = `<button type="button" class="btn btn-primary" data-nav="${escapeHtml(item.internalRoute)}">${escapeHtml(data.ui.goToPage)}</button>`;
+      } else {
+        const url = LINKS[item.linkKey];
+        if (isPlaceholderLink(url)) {
+          actionHtml = `<span class="btn btn-disabled" aria-disabled="true">${escapeHtml(data.ui.comingSoon)}</span>`;
+        } else {
+          actionHtml = `<a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="btn btn-primary">${escapeHtml(data.ui.openNewTab)}</a>`;
+        }
+      }
+
+      return `
+        <article class="resource-card">
+          <div>
+            <h3>${escapeHtml(item.title)}</h3>
+            <p>${escapeHtml(item.why)}</p>
+          </div>
+          <div>${actionHtml}</div>
+        </article>
+      `;
+    }
+
+    /* =========================================================
+       5. פונקציות תצוגה של עמודי האתר
+       ========================================================= */
+    function renderHomePage() {
+      const data = getData();
+      const journeyHtml = data.milestones.map((m) => `
+        <div class="milestone-node">
+          <span class="stone-marker" aria-hidden="true">${m.id}</span>
+          <button type="button" class="milestone-card" data-nav="milestone-${m.id}">
+            <div class="milestone-card-header">
+              <h3 class="milestone-card-title">${escapeHtml(m.title)}</h3>
+              <span class="time-badge">${escapeHtml(m.timeTag)}</span>
+            </div>
+            <p class="milestone-card-preview">${escapeHtml(m.summary)}</p>
+            <span class="milestone-card-cta">${escapeHtml(data.ui.fullDetailsCta)}</span>
+          </button>
+        </div>
+      `).join("");
+
+      const actionFormUrl = LINKS.imaActionForm;
+      const actionFormBtn = isPlaceholderLink(actionFormUrl)
+        ? `<span class="quick-btn btn-disabled">${escapeHtml(data.ui.quickActionFormTitle)}<small>${escapeHtml(data.ui.comingSoon)}</small></span>`
+        : `<a href="${escapeHtml(actionFormUrl)}" target="_blank" rel="noopener" class="quick-btn">${escapeHtml(data.ui.quickActionFormTitle)}<small>${escapeHtml(data.ui.quickActionFormSub)}</small></a>`;
+
+      return `
+        <section class="hero">
+          <svg class="hero-bg-path" viewBox="0 0 900 260" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M-20,210 C140,180 220,40 420,120 C610,195 720,45 920,70" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="10 10" />
+            <circle cx="145" cy="146" r="8" fill="#ffffff" />
+            <circle cx="420" cy="120" r="10" fill="#c86d32" stroke="#ffffff" stroke-width="3" />
+            <circle cx="715" cy="96" r="8" fill="#ffffff" />
+          </svg>
+          <div class="hero-content">
+            <span class="hero-pill">${escapeHtml(data.ui.heroPill)}</span>
+            <h1>${escapeHtml(data.home.title)}</h1>
+            <p class="hero-subtitle">${escapeHtml(data.home.subtitle)}</p>
+          </div>
+        </section>
+
+        <section class="intro-box">
+          <p style="margin:0;">${escapeHtml(data.home.intro)}</p>
+        </section>
+
+        <section aria-labelledby="timelineHeading">
+          <div class="section-heading-row">
+            <h2 id="timelineHeading" class="section-title">${escapeHtml(data.ui.roadmapTitle)}</h2>
+            <span class="section-caption">${escapeHtml(data.ui.roadmapCaption)}</span>
+          </div>
+          <div class="journey-path">
+            ${journeyHtml}
+          </div>
+        </section>
+
+        <section>
+          <div class="quick-actions">
+            <button type="button" class="quick-btn" data-nav="toolbox">
+              ${escapeHtml(data.ui.quickToolboxTitle)}
+              <small>${escapeHtml(data.ui.quickToolboxSub)}</small>
+            </button>
+            <button type="button" class="quick-btn" data-nav="contacts">
+              ${escapeHtml(data.ui.quickContactsTitle)}
+              <small>${escapeHtml(data.ui.quickContactsSub)}</small>
+            </button>
+            ${actionFormBtn}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderStepper(currentId) {
+      const data = getData();
+      const dots = data.milestones.map((m) => {
+        const cls = m.id === currentId ? "current" : (m.id < currentId ? "done" : "");
+        return `
+          <button type="button" class="stepper-dot ${cls}" data-nav="milestone-${m.id}" title="${escapeHtml(m.title)}" aria-label="${escapeHtml(m.title)}">
+            <span class="stepper-circle">${m.id}</span>
+          </button>
+        `;
+      }).join("");
+      return `<nav class="journey-stepper">${dots}</nav>`;
+    }
+
+    function renderMilestonePage(id) {
+      const data = getData();
+      const index = data.milestones.findIndex((m) => m.id === id);
+      const m = data.milestones[index];
+      if (!m) {
+        return renderHomePage();
+      }
+
+      const prevMilestone = index > 0 ? data.milestones[index - 1] : null;
+      const nextMilestone = index < data.milestones.length - 1 ? data.milestones[index + 1] : null;
+
+      const stepLabel = data.ui.milestoneOf
+        .replace("{id}", m.id)
+        .replace("{total}", data.milestones.length);
+
+      const summaryHtml = m.summary ? `
+        <section class="content-block">
+          <h2>${escapeHtml(data.ui.secSummary)}</h2>
+          <p style="margin:0;">${escapeHtml(m.summary)}</p>
+        </section>
+      ` : "";
+
+      const prereqHtml = m.prerequisites ? `
+        <section class="content-block prereq-box">
+          <h2>${escapeHtml(data.ui.secPrereq)}</h2>
+          <p style="margin:0;">${escapeHtml(m.prerequisites)}</p>
+        </section>
+      ` : "";
+
+      let whatToDoBody = "";
+      if (m.stepsIntro) {
+        whatToDoBody += `<p style="margin-top:0;">${escapeHtml(m.stepsIntro)}</p>`;
+      }
+      if (m.steps && m.steps.length > 0) {
+        whatToDoBody += `
+          <ol class="steps-list">
+            ${m.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}
+          </ol>
+        `;
+      }
+      if (m.table) {
+        whatToDoBody += `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>${m.table.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr>
+              </thead>
+              <tbody>
+                ${m.table.rows.map((row) => `
+                  <tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      const whatToDoHtml = whatToDoBody ? `
+        <section class="content-block">
+          <h2>${escapeHtml(data.ui.secWhatToDo)}</h2>
+          ${whatToDoBody}
+        </section>
+      ` : "";
+
+      const deadlinesHtml = m.deadlines ? `
+        <section class="content-block deadline-box">
+          <h2>${escapeHtml(data.ui.secDeadlines)}</h2>
+          <p style="margin:0;"><strong>${escapeHtml(m.deadlines)}</strong></p>
+        </section>
+      ` : "";
+
+      const contactHtml = m.contactRole ? `
+        <section class="content-block">
+          <h2>${escapeHtml(data.ui.secContact)}</h2>
+          <p style="margin:0;">
+            <strong>${escapeHtml(m.contactRole)}</strong>
+            - <button type="button" class="inline-link-btn" data-nav="contacts">${escapeHtml(data.ui.contactLinkText)}</button>
+          </p>
+        </section>
+      ` : "";
+
+      let toolsHtml = "";
+      if (m.tools && m.tools.length > 0) {
+        toolsHtml = `
+          <section class="content-block">
+            <h2>${escapeHtml(data.ui.secTools)}</h2>
+            <div class="cards-grid">
+              ${m.tools.map((key) => renderResourceCard(key)).join("")}
+            </div>
+          </section>
+        `;
+      }
+
+      const tipsHtml = (m.tips && m.tips.length > 0) ? `
+        <details class="tips-accordion">
+          <summary>${escapeHtml(data.ui.secTips)}</summary>
+          <div class="tips-content">
+            <ul class="tips-list">
+              ${m.tips.map((tip) => `<li>${escapeHtml(tip)}</li>`).join("")}
+            </ul>
+          </div>
+        </details>
+      ` : "";
+
+      const prevBtn = prevMilestone
+        ? `<button type="button" class="btn btn-outline" data-nav="milestone-${prevMilestone.id}">${escapeHtml(data.ui.prevStep.replace("{title}", prevMilestone.title))}</button>`
+        : `<button type="button" class="btn btn-outline" data-nav="home">${escapeHtml(data.ui.backToMap)}</button>`;
+
+      const nextBtn = nextMilestone
+        ? `<button type="button" class="btn btn-primary" data-nav="milestone-${nextMilestone.id}">${escapeHtml(data.ui.nextStep.replace("{title}", nextMilestone.title))}</button>`
+        : `<button type="button" class="btn btn-primary" data-nav="toolbox">${escapeHtml(data.ui.goToToolbox)}</button>`;
+
+      return `
+        ${renderStepper(m.id)}
+
+        <header class="milestone-header">
+          <div class="milestone-header-top">
+            <span class="milestone-step-label">${escapeHtml(stepLabel)}</span>
+            <span class="time-badge">${escapeHtml(m.timeTag)}</span>
+          </div>
+          <h1>${escapeHtml(m.title)}</h1>
+        </header>
+
+        ${summaryHtml}
+        ${prereqHtml}
+        ${whatToDoHtml}
+        ${deadlinesHtml}
+        ${contactHtml}
+        ${toolsHtml}
+        ${tipsHtml}
+
+        <nav class="step-nav">
+          ${prevBtn}
+          ${nextBtn}
+        </nav>
+      `;
+    }
+
+    function renderToolboxPage() {
+      const data = getData();
+      const groupsHtml = data.toolboxCategories.map((cat) => `
+        <section class="toolbox-group">
+          <h2>${escapeHtml(cat.title)}</h2>
+          <div class="cards-grid">
+            ${cat.items.map((key) => renderResourceCard(key)).join("")}
+          </div>
+        </section>
+      `).join("");
+
+      return `
+        <header class="milestone-header">
+          <h1>${escapeHtml(data.ui.toolboxTitle)}</h1>
+          <p class="hero-subtitle" style="margin-top:6px;">${escapeHtml(data.ui.toolboxSub)}</p>
+        </header>
+        ${groupsHtml}
+      `;
+    }
+
+    function renderContactsPage() {
+      const data = getData();
+      const rowsHtml = data.contacts.map((c) => `
+        <tr>
+          <td><strong>${escapeHtml(c.role)}</strong></td>
+          <td>${escapeHtml(c.name)}</td>
+          <td>${escapeHtml(c.howToReach)}</td>
+          <td>${escapeHtml(c.whenToContact)}</td>
+        </tr>
+      `).join("");
+
+      const fullDocUrl = LINKS.contactsDoc;
+      const fullDocBtn = isPlaceholderLink(fullDocUrl)
+        ? `<span class="btn btn-disabled" aria-disabled="true">${escapeHtml(data.ui.comingSoon)}</span>`
+        : `<a href="${escapeHtml(fullDocUrl)}" target="_blank" rel="noopener" class="btn btn-primary">${escapeHtml(data.ui.fullDocBtn)}</a>`;
+
+      return `
+        <header class="milestone-header">
+          <h1>${escapeHtml(data.ui.contactsTitle)}</h1>
+          <p class="hero-subtitle" style="margin-top:6px;">${escapeHtml(data.ui.contactsSub)}</p>
+        </header>
+
+        <section class="content-block">
+          <div class="table-wrap" style="margin-top:0;">
+            <table>
+              <thead>
+                <tr>
+                  <th>${escapeHtml(data.ui.colRole)}</th>
+                  <th>${escapeHtml(data.ui.colName)}</th>
+                  <th>${escapeHtml(data.ui.colReach)}</th>
+                  <th>${escapeHtml(data.ui.colWhen)}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:18px;">
+            ${fullDocBtn}
+          </div>
+        </section>
+      `;
+    }
+
+    /* =========================================================
+       6. ניהול הניווט (Google Apps Script History & URL API)
+       ========================================================= */
+    const isAppsScript =
+      typeof google !== "undefined" &&
+      google.script &&
+      google.script.url &&
+      google.script.history;
+
+    function populateMilestonesDropdown() {
+      const data = getData();
+      const listEl = document.getElementById("milestonesDropdownList");
+      listEl.innerHTML = data.milestones.map((m) => `
+        <li>
+          <button type="button" class="dropdown-item-btn" data-nav="milestone-${m.id}" data-route="milestone-${m.id}">
+            <span class="dropdown-num">${m.id}</span>
+            <span>${escapeHtml(m.title)}</span>
+          </button>
+        </li>
+      `).join("");
+    }
+
+    function updateActiveNav(route) {
+      document.querySelectorAll("[data-route]").forEach((el) => {
+        el.classList.toggle("active", el.dataset.route === route);
+      });
+      const dropdownBtn = document.getElementById("milestonesDropdownBtn");
+      dropdownBtn.classList.toggle("active", route.startsWith("milestone-"));
+    }
+
+    function closeMenus() {
+      document.getElementById("milestonesDropdownItem").classList.remove("open");
+      document.getElementById("milestonesDropdownBtn").setAttribute("aria-expanded", "false");
+      document.getElementById("navMenu").classList.remove("mobile-open");
+      document.getElementById("navToggle").setAttribute("aria-expanded", "false");
+    }
+
+    function renderRoute(route) {
+      const cleanRoute = (route || "home").trim() || "home";
+      currentRoute = cleanRoute;
+      const appEl = document.getElementById("app");
+
+      if (cleanRoute === "toolbox") {
+        appEl.innerHTML = renderToolboxPage();
+      } else if (cleanRoute === "contacts") {
+        appEl.innerHTML = renderContactsPage();
+      } else if (cleanRoute.startsWith("milestone-")) {
+        const id = parseInt(cleanRoute.replace("milestone-", ""), 10);
+        appEl.innerHTML = renderMilestonePage(id);
+      } else {
+        appEl.innerHTML = renderHomePage();
+      }
+
+      updateActiveNav(cleanRoute);
+      closeMenus();
+      window.scrollTo(0, 0);
+    }
+
+    function navigateTo(route, pushHistory = true) {
+      const cleanRoute = (route || "home").trim() || "home";
+      renderRoute(cleanRoute);
+
+      if (!pushHistory) return;
+
+      if (isAppsScript) {
+        const params = cleanRoute === "home" ? {} : { page: cleanRoute };
+        google.script.history.push({ page: cleanRoute }, params, "");
+      } else {
+        try {
+          const url = new URL(window.location.href);
+          if (cleanRoute === "home") {
+            url.searchParams.delete("page");
+          } else {
+            url.searchParams.set("page", cleanRoute);
+          }
+          window.history.pushState({ page: cleanRoute }, "", url.toString());
+        } catch (err) {}
+      }
+    }
+
+    /* =========================================================
+       7. אתחול ומאזיני אירועים
+       ========================================================= */
+    function init() {
+      applyLanguageChrome();
+
+      const navToggle = document.getElementById("navToggle");
+      const navMenu = document.getElementById("navMenu");
+      const dropdownItem = document.getElementById("milestonesDropdownItem");
+      const dropdownBtn = document.getElementById("milestonesDropdownBtn");
+
+      navToggle.addEventListener("click", () => {
+        const isOpen = navMenu.classList.toggle("mobile-open");
+        navToggle.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      dropdownBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = dropdownItem.classList.toggle("open");
+        dropdownBtn.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      document.addEventListener("click", (e) => {
+        const langBtn = e.target.closest("[data-lang]");
+        if (langBtn) {
+          e.preventDefault();
+          setLanguage(langBtn.dataset.lang);
+          return;
+        }
+
+        const navBtn = e.target.closest("[data-nav]");
+        if (navBtn) {
+          e.preventDefault();
+          navigateTo(navBtn.dataset.nav, true);
+          return;
+        }
+
+        if (!dropdownItem.contains(e.target)) {
+          dropdownItem.classList.remove("open");
+          dropdownBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      if (isAppsScript) {
+        google.script.url.getLocation((location) => {
+          const initialPage =
+            (location && location.parameter && location.parameter.page) || "home";
+          renderRoute(initialPage);
+        });
+
+        google.script.history.setChangeHandler((e) => {
+          const nextPage =
+            (e && e.location && e.location.parameter && e.location.parameter.page) ||
+            (e && e.state && e.state.page) ||
+            "home";
+          renderRoute(nextPage);
+        });
+      } else {
+        const params = new URLSearchParams(window.location.search);
+        renderRoute(params.get("page") || "home");
+
+        window.addEventListener("popstate", (e) => {
+          const paramsNow = new URLSearchParams(window.location.search);
+          renderRoute((e.state && e.state.page) || paramsNow.get("page") || "home");
+        });
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>

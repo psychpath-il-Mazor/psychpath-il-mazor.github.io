@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>אבני דרך בהתמחות — פסיכיאטריה</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================
+       1. משתני עיצוב וצבעים (צבע ראשי אחד + צבע הדגשה אחד)
+       ========================================================= */
+    :root {
+      --primary: #1f5c70;
+      --primary-dark: #164454;
+      --primary-light: #e8f2f5;
+      --accent: #c96f32;
+      --accent-light: #fdf1e8;
+      --bg: #f6f9fa;
+      --surface: #ffffff;
+      --text: #1c2830;
+      --text-muted: #526470;
+      --border: #d8e2e7;
+      --disabled-bg: #e5eaed;
+      --disabled-text: #6e7d87;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(22, 68, 84, 0.08);
+      --max-width: 980px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Heebo', Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text);
+      background-color: var(--bg);
+      direction: rtl;
+      text-align: right;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    /* =========================================================
+       2. ניווט עליון (כולל תפריט נפתח ומצב מובייל)
+       ========================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .nav-container {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 16px;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      background: none;
+      border: none;
+      padding: 0;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--primary);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .brand:hover {
+      color: var(--primary-dark);
+    }
+
+    .nav-toggle {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 1rem;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .nav-menu {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-item {
+      position: relative;
+    }
+
+    .nav-link,
+    .dropdown-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-link:hover,
+    .dropdown-trigger:hover,
+    .nav-link.active,
+    .dropdown-trigger.active {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      min-width: 280px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 24px rgba(22, 68, 84, 0.14);
+      padding: 8px;
+      list-style: none;
+      margin: 0;
+      z-index: 200;
+    }
+
+    .nav-item.open > .dropdown-menu {
+      display: block;
+    }
+
+    .dropdown-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.95rem;
+      text-align: right;
+      cursor: pointer;
+    }
+
+    .dropdown-item-btn:hover,
+    .dropdown-item-btn.active {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .dropdown-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       3. מעטפת תוכן ראשית וכותרות
+       ========================================================= */
+    main {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 36px 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      line-height: 1.25;
+    }
+
+    .hero-subtitle {
+      margin: 0;
+      font-size: 1.15rem;
+      opacity: 0.95;
+    }
+
+    .intro-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+      font-size: 1.05rem;
+    }
+
+    .section-title {
+      font-size: 1.4rem;
+      color: var(--primary-dark);
+      margin: 0 0 16px;
+    }
+
+    /* =========================================================
+       4. ציר הזמן בעמוד הראשי (CSS בלבד, רספונסיבי)
+       ========================================================= */
+    .timeline {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .timeline-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      text-align: right;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 18px;
+      color: var(--text);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .timeline-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(22, 68, 84, 0.14);
+      border-top-color: var(--accent);
+    }
+
+    .timeline-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .timeline-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .time-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .timeline-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+      margin: 0;
+    }
+
+    /* כפתורים גדולים בתחתית העמוד הראשי */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .quick-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      padding: 20px 16px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 1.05rem;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .quick-btn:hover {
+      background: var(--primary);
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .quick-btn small {
+      font-weight: 400;
+      font-size: 0.88rem;
+      opacity: 0.85;
+    }
+
+    /* =========================================================
+       5. תבנית עמוד אבן דרך
+       ========================================================= */
+    .milestone-header {
+      background: var(--primary);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .milestone-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .milestone-step-label {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      font-weight: 500;
+    }
+
+    .milestone-header .time-badge {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .milestone-header h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      line-height: 1.3;
+    }
+
+    .content-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .content-block h2 {
+      margin: 0 0 10px;
+      font-size: 1.2rem;
+      color: var(--primary-dark);
+    }
+
+    .prereq-box {
+      background: var(--primary-light);
+      border: 1px solid #bfd7df;
+      border-right: 5px solid var(--primary);
+    }
+
+    .deadline-box {
+      background: var(--accent-light);
+      border: 1px solid #f0cba9;
+      border-right: 5px solid var(--accent);
+    }
+
+    .deadline-box h2 {
+      color: #8f4716;
+    }
+
+    .steps-list {
+      margin: 0;
+      padding-right: 22px;
+    }
+
+    .steps-list li {
+      margin-bottom: 8px;
+    }
+
+    .steps-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .inline-link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--primary);
+      font-size: inherit;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .inline-link-btn:hover {
+      color: var(--primary-dark);
+    }
+
+    /* טבלאות (פעולות נדרשות / אנשי קשר) */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      font-size: 0.96rem;
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      text-align: right;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td {
+      background: #fafcfd;
+    }
+
+    /* כרטיסי כלים וקישורים */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .resource-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    .resource-card h3 {
+      margin: 0 0 4px;
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+    }
+
+    .resource-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-light);
+      text-decoration: none;
+    }
+
+    .btn-disabled {
+      background: var(--disabled-bg);
+      color: var(--disabled-text);
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* אזור טיפים נפתח ונסגר בלחיצה */
+    .tips-accordion {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .tips-accordion summary {
+      padding: 16px 22px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--primary-dark);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tips-accordion summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .tips-accordion summary::after {
+      content: "▾";
+      font-size: 1.2rem;
+      color: var(--primary);
+      transition: transform 0.2s ease;
+    }
+
+    .tips-accordion[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .tips-content {
+      padding: 0 22px 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    /* ניווט תחתון בין אבני דרך */
+    .step-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ארגז כלים */
+    .toolbox-group {
+      margin-bottom: 28px;
+    }
+
+    .toolbox-group h2 {
+      font-size: 1.25rem;
+      color: var(--primary-dark);
+      margin: 0 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--primary-light);
+    }
+
+    .placeholder-note {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* =========================================================
+       6. התאמה לטלפון (מ-360 פיקסלים)
+       ========================================================= */
+    @media (max-width: 780px) {
+      .nav-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .nav-menu {
+        display: none;
+        position: absolute;
+        top: 64px;
+        right: 0;
+        left: 0;
+        flex-direction: column;
+        align-items: stretch;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 12px 16px 16px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      }
+
+      .nav-menu.mobile-open {
+        display: flex;
+      }
+
+      .nav-link,
+      .dropdown-trigger {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .dropdown-menu {
+        position: static;
+        box-shadow: none;
+        border: none;
+        background: var(--bg);
+        margin-top: 4px;
+      }
+
+      .timeline {
+        grid-template-columns: 1fr;
+        padding-right: 18px;
+        border-right: 3px solid var(--primary-light);
+      }
+
+      .quick-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 26px 18px;
+      }
+
+      .hero h1 {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ניווט עליון -->
+  <header class="site-header">
+    <nav class="nav-container" aria-label="ניווט ראשי">
+      <button type="button" class="brand" data-nav="home">אבני דרך בהתמחות</button>
+      <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu">
+        ☰ תפריט
+      </button>
+      <ul class="nav-menu" id="navMenu">
+        <li class="nav-item">
+          <button type="button" class="nav-link" data-nav="home" data-route="home">עמוד ראשי</button>
+        </li>
+        <li class="nav-item" id="milestonesDropdownItem">
+          <button type="button" class="dropdown-trigger" id="milestonesDropdownBtn" aria-expanded="false">
+            אבני דרך ▾
+          </button>
+          <ul class="dropdown-menu" id="milestonesDropdownList"></ul>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link" data-nav="toolbox" data-route="toolbox">ארגז כלים</button>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link" data-nav="contacts" data-route="contacts">אנשי קשר</button>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- אזור התוכן הדינמי -->
+  <main id="app" tabindex="-1"></main>
+
+  <script>
+    /* =========================================================
+       1. כל הקישורים במקום אחד (LINKS)
+       כל קישור המתחיל ב-"[להשלים" יוצג אוטומטית ככפתור אפור "בקרוב".
+       ========================================================= */
+    const LINKS = {
+      // מדריכים
+      interviewGuide: "https://docs.google.com/document/d/1tfHOZwIP97qes3JBhaF464x1pG0di2_Upp_Vzn4UBd8/edit",
+      newPatientOrder: "https://docs.google.com/document/d/1UfCIGEYiAVZFPO7ufUzWDi4Bfwx7PYplJD2E-PpC2CY/edit",
+
+      // תבניות כתיבה
+      // הערה לצוות העריכה: תבנית הקבלה ותבנית המעקב היומי שמורות כרגע בתיקייה "00 ניהול" ומוצגות כ"בקרוב"
+      // עד לאישור שהמקרים בדויים. לאחר האישור, יש להעבירן לתיקייה "01 ארגז כלים / תבניות כתיבה"
+      // ולהחליף את הערך בקישור שבהערה הצמודה:
+      admissionTemplate: "[להשלים: קישור לתבנית קבלה - להפעיל לאחר אישור שהמקרה בדוי]", // https://docs.google.com/document/d/1ypZvyHEKLz0iDzF_WefGu-c5OU_D_zitZbYtXKlmIEo/edit
+      soapTemplate: "[להשלים: קישור לתבנית מעקב רפואי יומי (SOAP) - להפעיל לאחר אישור שהמקרה בדוי]", // https://docs.google.com/document/d/1PArlpwB2Zsrpjmcu4l4KO1f_RBdxtYfvufIwNEG1ncI/edit
+      dischargeTemplate: "https://docs.google.com/document/d/1OqLvkxADktPbjesAV21y5ct1zT1VVps6tNqRJ-v8anQ/edit",
+
+      // פרוטוקולים
+      ectProtocol: "https://docs.google.com/document/d/1qlQeW4-bt4AG324ZwnxGo6tMYd13THajqVn_uAn-gwI/edit",
+      leponexProtocol: "https://docs.google.com/document/d/1gfL-zVsX53_xqHAx_v7kGQoi6IpUry_seza3z3-xDDY/edit",
+      positionPapers: "https://docs.google.com/document/d/1w23MdlvR45G4ZWvmWKcGXLd7UYwUmABKQ7UT0NBY_q8/edit",
+      erOverlapProtocol: "https://docs.google.com/document/d/1zSTA3nDrJnLGxIB7tBEUhQMVCtrp7Vta70LZmwnr1tg/edit",
+
+      // טפסים וקישורים חיצוניים
+      imaActionForm: "https://www.ima.org.il/userfiles/image/psychiatryActionForm.pdf",
+      imaBasicSciencesProposal: "https://www.ima.org.il/Internship/StaticPage.aspx?Page=14362&spId=81",
+      imaBasicSciencesCourses: "https://imaschool.org.il/?categoryid=234",
+      shiftRequestsForm: "[להשלים: קישור לטופס בקשות ואילוצים]",
+
+      // אנשי קשר
+      contactsDoc: "https://docs.google.com/document/d/1N1G6B0uCz6M8HjpG7wNm1K5BLb4LdULCMxw_MTfGUio/edit"
+    };
+
+    /* =========================================================
+       2. נתוני האתר המרכזיים (SITE_DATA)
+       לעדכון תוכן, אבני דרך, כלים או אנשי קשר — עורכים רק כאן.
+       ========================================================= */
+    const SITE_DATA = {
+      home: {
+        title: "אבני דרך בהתמחות",
+        subtitle: "המדריך שלך לכל שלבי ההתמחות בפסיכיאטריה",
+        intro: "כאן תמצאו מה צריך לעשות בכל שלב של ההתמחות, מתי, ממי מקבלים אישור, ואיפה נמצאות התבניות. כל אבן דרך מובילה לעמוד משלה."
+      },
+
+      resources: {
+        admissionTemplate: {
+          title: "תבנית קבלה",
+          why: "תבנית ודוגמה לכתיבת קבלה של מטופל.",
+          linkKey: "admissionTemplate"
+        },
+        soapTemplate: {
+          title: "תבנית מעקב רפואי יומי (SOAP)",
+          why: "תבנית ודוגמה לכתיבת מעקב רפואי יומי לפי שיטת SOAP.",
+          linkKey: "soapTemplate"
+        },
+        dischargeTemplate: {
+          title: "תבנית מכתב שחרור",
+          why: "מבנה מכתב השחרור, סעיף אחר סעיף.",
+          linkKey: "dischargeTemplate"
+        },
+        interviewGuide: {
+          title: "ריאיון עם מטופל פסיכיאטרי",
+          why: "נקודות בסיסיות לגישה לשיחה הראשונה עם מטופל.",
+          linkKey: "interviewGuide"
+        },
+        newPatientOrder: {
+          title: "קבלת מטופל חדש: סדר הפעולות",
+          why: "מה עושים, ובאיזה סדר, כשמטופל חדש מגיע למחלקה.",
+          linkKey: "newPatientOrder"
+        },
+        ectProtocol: {
+          title: "פרוטוקול ECT",
+          why: "פרוטוקול עבודה לטיפול בנזעי חשמל (ECT).",
+          linkKey: "ectProtocol"
+        },
+        leponexProtocol: {
+          title: "פרוטוקול לפונקס (קלוזפין)",
+          why: "פרוטוקול עבודה ומעקב לטיפול בלפונקס (קלוזפין).",
+          linkKey: "leponexProtocol"
+        },
+        positionPapers: {
+          title: "ניירות עמדה",
+          why: "ריכוז ניירות עמדה והנחיות מקצועיות רלוונטיות להתמחות.",
+          linkKey: "positionPapers"
+        },
+        erOverlapProtocol: {
+          title: "פרוטוקול חפיפה במיון",
+          why: "הנחיות וסדר פעולות לחפיפה במיון לפני תחילת עבודה כתורן שני.",
+          linkKey: "erOverlapProtocol"
+        },
+        imaActionForm: {
+          title: "טופס הפעולות הנדרשות בפסיכיאטריה (הר\"י)",
+          why: "רשימת הפעולות שיש להשלים לפני שלב ב', עם מקום לחתימות.",
+          linkKey: "imaActionForm"
+        },
+        imaBasicSciencesProposal: {
+          title: "הגשת הצעת מחקר למדעי היסוד (הר\"י)",
+          why: "הסבר על תקופת מדעי היסוד, המסמכים הנדרשים ומבנה הצעת המחקר.",
+          linkKey: "imaBasicSciencesProposal"
+        },
+        imaBasicSciencesCourses: {
+          title: "קורסי חובה להכנה למדעי היסוד (בית הספר המקוון של הר\"י)",
+          why: "קורסים מקוונים חינמיים שיש להשלים לפני הגשת הצעת המחקר. נדרשת כניסה עם פרטים אישיים.",
+          linkKey: "imaBasicSciencesCourses"
+        },
+        contactsPage: {
+          title: "אנשי קשר",
+          why: "רשימת התפקידים, השמות ודרכי הפנייה המרכזיות בהתמחות.",
+          internalRoute: "contacts"
+        }
+      },
+
+      toolboxCategories: [
+        {
+          title: "תבניות כתיבה",
+          items: ["admissionTemplate", "soapTemplate", "dischargeTemplate"]
+        },
+        {
+          title: "מדריכים",
+          items: ["interviewGuide", "newPatientOrder"]
+        },
+        {
+          title: "פרוטוקולים",
+          items: ["ectProtocol", "leponexProtocol", "positionPapers", "erOverlapProtocol"]
+        },
+        {
+          title: "טפסים וקישורים חיצוניים",
+          items: ["imaActionForm", "imaBasicSciencesProposal", "imaBasicSciencesCourses"]
+        }
+      ],
+
+      milestones: [
+        {
+          id: 1,
+          title: "יום ראשון: אוריינטציה",
+          timeTag: "יום 1",
+          summary: "ביום הראשון מכירים את בית החולים ואת האנשים שתעבדו איתם.",
+          prerequisites: "אין תנאים מוקדמים.",
+          steps: [
+            "סיבוב בכל המחלקות.",
+            "היכרות עם מנהלי המחלקות השונות."
+          ],
+          deadlines: "",
+          contactRole: "האחראי על המתמחים",
+          tools: ["contactsPage"],
+          tips: ["[להשלים]"]
+        },
+        {
+          id: 2,
+          title: "פגישת פתיחה ופרומתאוס",
+          timeTag: "ימים 3–4",
+          summary: "פגישה מסודרת עם האחראי על המתמחים ומעבר על מערכת פרומתאוס.",
+          prerequisites: "להכיר את המערכת באופן בסיסי בעצמכם, לפני הפגישה.",
+          steps: [
+            "לקבוע פגישה עם האחראי על המתמחים, שלושה עד ארבעה ימים מתחילת ההתמחות.",
+            "בפגישה עוברים על הפונקציות הבסיסיות של פרומתאוס ועל דגשים לעבודה במערכת."
+          ],
+          deadlines: "",
+          contactRole: "האחראי על המתמחים",
+          tools: [],
+          tips: ["[להשלים]"]
+        },
+        {
+          id: 3,
+          title: "כתיבה רפואית",
+          timeTag: "חודש 1",
+          summary: "בחודש הראשון לומדים לכתוב רשומה רפואית לפי נוהלי האתיקה ובהתאם לדרישות המדיקו־לגליות.",
+          prerequisites: "אין תנאים מוקדמים.",
+          steps: [
+            "לעבור על התבניות לדוגמה: קבלה, מעקב רפואי יומי ומכתב שחרור.",
+            "לכתוב בעצמכם לפחות פעם אחת כל אחד משלושת סוגי המסמכים.",
+            "לעבור על מה שכתבתם עם האחראי על המתמחים. [להשלים: לאשר שזה הגורם הנכון]"
+          ],
+          deadlines: "",
+          contactRole: "האחראי על המתמחים",
+          tools: [
+            "interviewGuide",
+            "newPatientOrder",
+            "admissionTemplate",
+            "soapTemplate",
+            "dischargeTemplate"
+          ],
+          tips: [
+            "בריאיון, השיחה צריכה להישאר זורמת ולא להתנהל כ\"צ'ק ליסט\".",
+            "בסוף הריאיון נדרש סטטוס פסיכיאטרי מלא."
+          ]
+        },
+        {
+          id: 4,
+          title: "תורנויות מחלקה",
+          timeTag: "חודשים 4–6",
+          summary: "בין החודש הרביעי לשישי להתמחות מתחילות תורנויות מחלקה. לפני כן עוברים שלוש חפיפות.",
+          prerequisites: "להשלים שלוש חפיפות הכנה, בהן מתלווים לתורן ותיק.",
+          steps: [
+            "להשלים שתי תורנויות בליווי תורן שלישי.",
+            "להשלים תורנות אחת בליווי תורן שני.",
+            "אחרי סיום החפיפות, למלא את טופס הבקשות והאילוצים ולשלוח אותו לאחראי לוח התורנויות. [להשלים: קישור או מיקום הטופס]",
+            "לוח התורנויות מתפרסם לקראת סוף החודש ונשלח בקבוצות השונות. את הלוח המעודכן אפשר למצוא בתיקייה PODIUM > LUAHTORANIM."
+          ],
+          deadlines: "בקשות ואילוצים מגישים עד ה-15 בכל חודש.",
+          contactRole: "אחראי לוח התורנויות",
+          tools: ["contactsPage"],
+          tips: ["[להשלים]"]
+        },
+        {
+          id: 5,
+          title: "חפיפת מיון ותורן שני",
+          timeTag: "אחרי כשנה",
+          summary: "במעבר בין המחלקות, אחרי כשנה בהתמחות, עוברים חפיפה מסודרת של שבועיים עם מנהל המיון, ואז מתחילים לעבוד כתורן שני.",
+          prerequisites: "כשנה בהתמחות, ומעבר בין מחלקות.",
+          steps: [
+            "השבוע האחרון במחלקה הראשונה מוקדש לחפיפה במיון.",
+            "גם השבוע הראשון במחלקה הבאה מוקדש לחפיפה במיון.",
+            "אחרי החפיפה מתחילים תורנויות כתורן שני, ומכסים את המיון בשעות הבוקר."
+          ],
+          deadlines: "",
+          contactRole: "מנהל המיון",
+          tools: ["erOverlapProtocol"],
+          tips: ["[להשלים]"]
+        },
+        {
+          id: 6,
+          title: "מדעי יסוד",
+          timeTag: "[להשלים]",
+          summary: "תקופת מדעי היסוד היא שישה חודשים רצופים במשרה מלאה, שבהם מבצעים עבודת מחקר. הצעת המחקר חייבת לקבל את אישור המועצה המדעית של הר\"י לפני תחילת המחקר.",
+          prerequisites: "להשלים את כל קורסי החובה המקוונים של הר\"י.",
+          steps: [
+            "להשלים את קורסי ההכנה למדעי היסוד בבית הספר המקוון של הר\"י (ללא עלות), לפחות שבועיים לפני תחילת הסבב.",
+            "אחרי השלמת כל הקורסים, להירשם להדרכה בזום. אפשר להירשם רק אחרי שכל הקורסים הושלמו.",
+            "להגיש את הצעת המחקר לאישור המועצה המדעית. ההגשה אפשרית רק אחרי שכל קורסי החובה הושלמו בהצלחה."
+          ],
+          deadlines: "הקורסים מושלמים לפחות שבועיים לפני הסבב.",
+          contactRole: "[להשלים]",
+          tools: ["imaBasicSciencesCourses", "imaBasicSciencesProposal"],
+          tips: [
+            "ההכרה בתקופת המחקר נספרת רק מהיום שבו המועצה המדעית אישרה את ההצעה. מחקר שלא אושר לא מוכר."
+          ]
+        },
+        {
+          id: 7,
+          title: "שלב א' ותורן ראשון במיון",
+          timeTag: "[להשלים]",
+          summary: "אחרי שעוברים את בחינת שלב א' בהצלחה, מתחילים לכסות תורנויות במיון כתורן ראשון.",
+          prerequisites: "מעבר בהצלחה של בחינת שלב א'.",
+          steps: [
+            "[להשלים: מתי ואיך נרשמים לבחינה]",
+            "אחרי המעבר, מתחילים תורנויות מיון כתורן ראשון."
+          ],
+          deadlines: "",
+          contactRole: "[להשלים]",
+          tools: [],
+          toolsNote: "[להשלים]",
+          tips: ["[להשלים]"]
+        },
+        {
+          id: 8,
+          title: "פעולות נדרשות לקראת שלב ב'",
+          timeTag: "לאורך כל ההתמחות",
+          summary: "לפני סוף ההתמחות יש להשלים מספר מוגדר של טיפולים ופעולות. בלי זה לא ניגשים לשלב ב'.",
+          prerequisites: "אין. כדאי להתחיל מוקדם ולעקוב לאורך כל ההתמחות.",
+          stepsIntro: "להשלים את הפעולות בטבלה, ולהחתים על כל אחת מהן את המדריך או האחראי על התחום ואת מנהל המחלקה שבה בוצעה הפעולה. בסוף, הטופס נחתם גם על ידי מנהל מחלקת האם, או מנהל בית החולים הפסיכיאטרי, עם חותמת.",
+          steps: [],
+          table: {
+            headers: ["פעולה", "פירוט", "מספר נדרש"],
+            rows: [
+              ["פסיכותרפיה", "טיפולים דינמיים ארוכי טווח, שלפחות אחד מהם יימשך שנה", "3"],
+              ["טיפולים פסיכותרפויטיים", "טיפול תמיכתי, התנהגותי, קוגניטיבי, קבוצתי, זוגי או משפחתי, וטיפול קצר מועד", "2"],
+              ["טיפול בנזעי חשמל", "טיפול ECT", "15"],
+              ["חוות דעת משפטיות", "בתחום הפלילי", "5"],
+              ["חוות דעת משפטיות", "בתחום האזרחי", "3"]
+            ]
+          },
+          deadlines: "",
+          contactRole: "המדריך או האחראי על התחום, ומנהל המחלקה",
+          tools: ["imaActionForm", "ectProtocol"],
+          tips: [
+            "לשמור עותק של הטופס ולהחתים אחרי כל פעולה, ולא לחכות לסוף ההתמחות."
+          ]
+        },
+        {
+          id: 9,
+          title: "שלב ב'",
+          timeTag: "[להשלים]",
+          summary: "[להשלים]",
+          prerequisites: "[להשלים]",
+          steps: ["[להשלים]"],
+          deadlines: "[להשלים]",
+          contactRole: "[להשלים]",
+          tools: [],
+          toolsNote: "[להשלים]",
+          tips: ["[להשלים]"]
+        }
+      ],
+
+      // אנשי קשר — המקום היחיד באתר שבו מופיעים שמות של אנשים
+      contacts: [
+        {
+          role: "האחראי על המתמחים",
+          name: "[להשלים]",
+          howToReach: "[להשלים]",
+          whenToContact: "פגישת פתיחה, הדרכה על פרומתאוס, ליווי בכתיבה רפואית וליווי שוטף בהתמחות."
+        },
+        {
+          role: "מנהל המיון",
+          name: "ד\"ר זועבי",
+          howToReach: "[להשלים]",
+          whenToContact: "תיאום חפיפת מיון (שבועיים) ומעבר לתורנויות תורן שני."
+        },
+        {
+          role: "אחראי לוח התורנויות",
+          name: "בשאר",
+          howToReach: "[להשלים]",
+          whenToContact: "הגשת בקשות ואילוצים לתורנויות עד ה-15 בכל חודש ושאלות בנושא הלוח."
+        },
+        {
+          role: "מנהלי המחלקות",
+          name: "[להשלים]",
+          howToReach: "[להשלים]",
+          whenToContact: "היכרות ביום הראשון, עבודה שוטפת במחלקה וחתימות על פעולות נדרשות לשלב ב'."
+        }
+      ]
+    };
+
+    /* =========================================================
+       3. פונקציות עזר לבניית HTML בטוח וקישורים
+       ========================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function isPlaceholderLink(url) {
+      return !url || String(url).trim().startsWith("[להשלים");
+    }
+
+    function renderResourceCard(resourceKey) {
+      const item = SITE_DATA.resources[resourceKey];
+      if (!item) return "";
+
+      let actionHtml = "";
+      if (item.internalRoute) {
+        actionHtml = `<button type="button" class="btn btn-primary" data-nav="${escapeHtml(item.internalRoute)}">מעבר לעמוד</button>`;
+      } else {
+        const url = LINKS[item.linkKey];
+        if (isPlaceholderLink(url)) {
+          actionHtml = `<span class="btn btn-disabled" aria-disabled="true">בקרוב</span>`;
+        } else {
+          actionHtml = `<a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="btn btn-primary">פתיחה בלשונית חדשה ↗</a>`;
+        }
+      }
+
+      return `
+        <article class="resource-card">
+          <div>
+            <h3>${escapeHtml(item.title)}</h3>
+            <p>${escapeHtml(item.why)}</p>
+          </div>
+          <div>${actionHtml}</div>
+        </article>
+      `;
+    }
+
+    /* =========================================================
+       4. פונקציות תצוגה של עמודי האתר
+       ========================================================= */
+    function renderHomePage() {
+      const timelineHtml = SITE_DATA.milestones.map((m) => `
+        <button type="button" class="timeline-card" data-nav="milestone-${m.id}">
+          <div class="timeline-card-top">
+            <span class="timeline-number">${m.id}</span>
+            <span class="time-badge">${escapeHtml(m.timeTag)}</span>
+          </div>
+          <h3 class="timeline-title">${escapeHtml(m.title)}</h3>
+        </button>
+      `).join("");
+
+      const actionFormUrl = LINKS.imaActionForm;
+      const actionFormBtn = isPlaceholderLink(actionFormUrl)
+        ? `<span class="quick-btn btn-disabled">טופס הפעולות הנדרשות<small>בקרוב</small></span>`
+        : `<a href="${escapeHtml(actionFormUrl)}" target="_blank" rel="noopener" class="quick-btn">טופס הפעולות הנדרשות ↗<small>טופס הר"י להחתמה לאורך ההתמחות</small></a>`;
+
+      return `
+        <section class="hero">
+          <h1>${escapeHtml(SITE_DATA.home.title)}</h1>
+          <p class="hero-subtitle">${escapeHtml(SITE_DATA.home.subtitle)}</p>
+        </section>
+
+        <section class="intro-box">
+          <p style="margin:0;">${escapeHtml(SITE_DATA.home.intro)}</p>
+        </section>
+
+        <section aria-labelledby="timelineHeading">
+          <h2 id="timelineHeading" class="section-title">ציר הזמן של ההתמחות</h2>
+          <div class="timeline">
+            ${timelineHtml}
+          </div>
+        </section>
+
+        <section aria-label="קישורים מהירים">
+          <div class="quick-actions">
+            <button type="button" class="quick-btn" data-nav="toolbox">
+              ארגז כלים
+              <small>תבניות כתיבה, מדריכים ופרוטוקולים</small>
+            </button>
+            <button type="button" class="quick-btn" data-nav="contacts">
+              אנשי קשר
+              <small>למי פונים בכל שלב</small>
+            </button>
+            ${actionFormBtn}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderMilestonePage(id) {
+      const index = SITE_DATA.milestones.findIndex((m) => m.id === id);
+      const m = SITE_DATA.milestones[index];
+      if (!m) {
+        return renderHomePage();
+      }
+
+      const prevMilestone = index > 0 ? SITE_DATA.milestones[index - 1] : null;
+      const nextMilestone = index < SITE_DATA.milestones.length - 1 ? SITE_DATA.milestones[index + 1] : null;
+
+      const summaryHtml = m.summary ? `
+        <section class="content-block">
+          <h2>בקצרה</h2>
+          <p style="margin:0;">${escapeHtml(m.summary)}</p>
+        </section>
+      ` : "";
+
+      const prereqHtml = m.prerequisites ? `
+        <section class="content-block prereq-box">
+          <h2>לפני שמתחילים</h2>
+          <p style="margin:0;">${escapeHtml(m.prerequisites)}</p>
+        </section>
+      ` : "";
+
+      let whatToDoBody = "";
+      if (m.stepsIntro) {
+        whatToDoBody += `<p style="margin-top:0;">${escapeHtml(m.stepsIntro)}</p>`;
+      }
+      if (m.steps && m.steps.length > 0) {
+        whatToDoBody += `
+          <ol class="steps-list">
+            ${m.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}
+          </ol>
+        `;
+      }
+      if (m.table) {
+        whatToDoBody += `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>${m.table.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr>
+              </thead>
+              <tbody>
+                ${m.table.rows.map((row) => `
+                  <tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      const whatToDoHtml = whatToDoBody ? `
+        <section class="content-block">
+          <h2>מה עושים</h2>
+          ${whatToDoBody}
+        </section>
+      ` : "";
+
+      const deadlinesHtml = m.deadlines ? `
+        <section class="content-block deadline-box">
+          <h2>מועדים</h2>
+          <p style="margin:0;"><strong>${escapeHtml(m.deadlines)}</strong></p>
+        </section>
+      ` : "";
+
+      const contactHtml = m.contactRole ? `
+        <section class="content-block">
+          <h2>למי פונים</h2>
+          <p style="margin:0;">
+            <strong>${escapeHtml(m.contactRole)}</strong>
+            — <button type="button" class="inline-link-btn" data-nav="contacts">לפרטי ההתקשרות בעמוד אנשי קשר</button>
+          </p>
+        </section>
+      ` : "";
+
+      let toolsHtml = "";
+      if (m.tools && m.tools.length > 0) {
+        toolsHtml = `
+          <section class="content-block">
+            <h2>כלים וקישורים</h2>
+            <div class="cards-grid">
+              ${m.tools.map((key) => renderResourceCard(key)).join("")}
+            </div>
+          </section>
+        `;
+      } else if (m.toolsNote) {
+        toolsHtml = `
+          <section class="content-block">
+            <h2>כלים וקישורים</h2>
+            <p class="placeholder-note" style="margin:0;">${escapeHtml(m.toolsNote)}</p>
+          </section>
+        `;
+      }
+
+      const tipsHtml = (m.tips && m.tips.length > 0) ? `
+        <details class="tips-accordion">
+          <summary>טיפים וטעויות נפוצות</summary>
+          <div class="tips-content">
+            <ul style="margin:0; padding-right:20px;">
+              ${m.tips.map((tip) => `<li>${escapeHtml(tip)}</li>`).join("")}
+            </ul>
+          </div>
+        </details>
+      ` : "";
+
+      const prevBtn = prevMilestone
+        ? `<button type="button" class="btn btn-outline" data-nav="milestone-${prevMilestone.id}">→ השלב הקודם: ${escapeHtml(prevMilestone.title)}</button>`
+        : `<button type="button" class="btn btn-outline" data-nav="home">→ חזרה לעמוד הראשי</button>`;
+
+      const nextBtn = nextMilestone
+        ? `<button type="button" class="btn btn-primary" data-nav="milestone-${nextMilestone.id}">השלב הבא: ${escapeHtml(nextMilestone.title)} ←</button>`
+        : `<button type="button" class="btn btn-primary" data-nav="toolbox">מעבר לארגז הכלים ←</button>`;
+
+      return `
+        <header class="milestone-header">
+          <div class="milestone-header-top">
+            <span class="milestone-step-label">אבן דרך ${m.id} מתוך ${SITE_DATA.milestones.length}</span>
+            <span class="time-badge">${escapeHtml(m.timeTag)}</span>
+          </div>
+          <h1>${escapeHtml(m.title)}</h1>
+        </header>
+
+        ${summaryHtml}
+        ${prereqHtml}
+        ${whatToDoHtml}
+        ${deadlinesHtml}
+        ${contactHtml}
+        ${toolsHtml}
+        ${tipsHtml}
+
+        <nav class="step-nav" aria-label="מעבר בין אבני דרך">
+          ${prevBtn}
+          ${nextBtn}
+        </nav>
+      `;
+    }
+
+    function renderToolboxPage() {
+      const groupsHtml = SITE_DATA.toolboxCategories.map((cat) => `
+        <section class="toolbox-group">
+          <h2>${escapeHtml(cat.title)}</h2>
+          <div class="cards-grid">
+            ${cat.items.map((key) => renderResourceCard(key)).join("")}
+          </div>
+        </section>
+      `).join("");
+
+      return `
+        <header class="milestone-header">
+          <h1>ארגז כלים</h1>
+          <p class="hero-subtitle" style="margin-top:6px;">כל התבניות, המדריכים, הפרוטוקולים והטפסים במקום אחד.</p>
+        </header>
+        ${groupsHtml}
+      `;
+    }
+
+    function renderContactsPage() {
+      const rowsHtml = SITE_DATA.contacts.map((c) => `
+        <tr>
+          <td><strong>${escapeHtml(c.role)}</strong></td>
+          <td>${escapeHtml(c.name)}</td>
+          <td>${escapeHtml(c.howToReach)}</td>
+          <td>${escapeHtml(c.whenToContact)}</td>
+        </tr>
+      `).join("");
+
+      const fullDocUrl = LINKS.contactsDoc;
+      const fullDocBtn = isPlaceholderLink(fullDocUrl)
+        ? `<span class="btn btn-disabled" aria-disabled="true">בקרוב</span>`
+        : `<a href="${escapeHtml(fullDocUrl)}" target="_blank" rel="noopener" class="btn btn-primary">למסמך המלא ↗</a>`;
+
+      return `
+        <header class="milestone-header">
+          <h1>אנשי קשר</h1>
+          <p class="hero-subtitle" style="margin-top:6px;">פרטי התקשרות של הגורמים המרכזיים בהתמחות.</p>
+        </header>
+
+        <section class="content-block">
+          <div class="table-wrap" style="margin-top:0;">
+            <table>
+              <thead>
+                <tr>
+                  <th>תפקיד</th>
+                  <th>שם</th>
+                  <th>איך פונים</th>
+                  <th>במה פונים אליו</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:18px;">
+            ${fullDocBtn}
+          </div>
+        </section>
+      `;
+    }
+
+    /* =========================================================
+       5. ניהול הניווט (Google Apps Script History & URL API)
+       תומך ב-?page=milestone-4 ובכפתור "חזרה" של הדפדפן.
+       ========================================================= */
+    const isAppsScript =
+      typeof google !== "undefined" &&
+      google.script &&
+      google.script.url &&
+      google.script.history;
+
+    function populateMilestonesDropdown() {
+      const listEl = document.getElementById("milestonesDropdownList");
+      listEl.innerHTML = SITE_DATA.milestones.map((m) => `
+        <li>
+          <button type="button" class="dropdown-item-btn" data-nav="milestone-${m.id}" data-route="milestone-${m.id}">
+            <span class="dropdown-num">${m.id}</span>
+            <span>${escapeHtml(m.title)}</span>
+          </button>
+        </li>
+      `).join("");
+    }
+
+    function updateActiveNav(route) {
+      document.querySelectorAll("[data-route]").forEach((el) => {
+        el.classList.toggle("active", el.dataset.route === route);
+      });
+      const dropdownBtn = document.getElementById("milestonesDropdownBtn");
+      dropdownBtn.classList.toggle("active", route.startsWith("milestone-"));
+    }
+
+    function closeMenus() {
+      document.getElementById("milestonesDropdownItem").classList.remove("open");
+      document.getElementById("milestonesDropdownBtn").setAttribute("aria-expanded", "false");
+      document.getElementById("navMenu").classList.remove("mobile-open");
+      document.getElementById("navToggle").setAttribute("aria-expanded", "false");
+    }
+
+    function renderRoute(route) {
+      const cleanRoute = (route || "home").trim() || "home";
+      const appEl = document.getElementById("app");
+
+      if (cleanRoute === "toolbox") {
+        appEl.innerHTML = renderToolboxPage();
+      } else if (cleanRoute === "contacts") {
+        appEl.innerHTML = renderContactsPage();
+      } else if (cleanRoute.startsWith("milestone-")) {
+        const id = parseInt(cleanRoute.replace("milestone-", ""), 10);
+        appEl.innerHTML = renderMilestonePage(id);
+      } else {
+        appEl.innerHTML = renderHomePage();
+      }
+
+      updateActiveNav(cleanRoute);
+      closeMenus();
+      window.scrollTo(0, 0);
+    }
+
+    function navigateTo(route, pushHistory = true) {
+      const cleanRoute = (route || "home").trim() || "home";
+      renderRoute(cleanRoute);
+
+      if (!pushHistory) return;
+
+      if (isAppsScript) {
+        const params = cleanRoute === "home" ? {} : { page: cleanRoute };
+        google.script.history.push({ page: cleanRoute }, params, "");
+      } else {
+        try {
+          const url = new URL(window.location.href);
+          if (cleanRoute === "home") {
+            url.searchParams.delete("page");
+          } else {
+            url.searchParams.set("page", cleanRoute);
+          }
+          window.history.pushState({ page: cleanRoute }, "", url.toString());
+        } catch (err) {}
+      }
+    }
+
+    /* =========================================================
+       6. אתחול ומאזיני אירועים
+       ========================================================= */
+    function init() {
+      populateMilestonesDropdown();
+
+      const navToggle = document.getElementById("navToggle");
+      const navMenu = document.getElementById("navMenu");
+      const dropdownItem = document.getElementById("milestonesDropdownItem");
+      const dropdownBtn = document.getElementById("milestonesDropdownBtn");
+
+      navToggle.addEventListener("click", () => {
+        const isOpen = navMenu.classList.toggle("mobile-open");
+        navToggle.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      dropdownBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = dropdownItem.classList.toggle("open");
+        dropdownBtn.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      // ניווט פנימי דרך כפתורים עם data-nav
+      document.addEventListener("click", (e) => {
+        const navBtn = e.target.closest("[data-nav]");
+        if (navBtn) {
+          e.preventDefault();
+          navigateTo(navBtn.dataset.nav, true);
+          return;
+        }
+
+        if (!dropdownItem.contains(e.target)) {
+          dropdownItem.classList.remove("open");
+          dropdownBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      // קריאת העמוד הראשוני ותמיכה בכפתור "חזרה" של הדפדפן
+      if (isAppsScript) {
+        google.script.url.getLocation((location) => {
+          const initialPage =
+            (location && location.parameter && location.parameter.page) || "home";
+          renderRoute(initialPage);
+        });
+
+        google.script.history.setChangeHandler((e) => {
+          const nextPage =
+            (e && e.location && e.location.parameter && e.location.parameter.page) ||
+            (e && e.state && e.state.page) ||
+            "home";
+          renderRoute(nextPage);
+        });
+      } else {
+        const params = new URLSearchParams(window.location.search);
+        renderRoute(params.get("page") || "home");
+
+        window.addEventListener("popstate", (e) => {
+          const paramsNow = new URLSearchParams(window.location.search);
+          renderRoute((e.state && e.state.page) || paramsNow.get("page") || "home");
+        });
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
