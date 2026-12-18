@@ -90,9 +90,10 @@ def site_data() -> dict:
         "home": {"title": "אבני דרך בהתמחות", "subtitle": "המדריך", "intro": "כאן תמצאו הכול. לחצו על כל אבן דרך."},
         "resources": resources,
         "toolboxCategories": [{"title": "להדפסה", "items": ["printHandout"]},
-                              {"title": "תבניות", "items": ["admissionTemplate", "ectProtocol", "imaSyllabus"]}],
+                              {"title": "תבניות", "items": ["admissionTemplate", "imaSyllabus"]},
+                              {"title": "פרוטוקולים", "items": ["ectProtocol"]}],
         "milestones": [{"id": 1, "title": "שבוע ראשון", "timeTag": "שבוע 1", "summary": "היכרות",
-                        "steps": ["סיבוב במחלקות"], "tools": ["admissionTemplate"], "tips": ["בקרוב"]}],
+                        "steps": ["סיבוב במחלקות"], "tools": ["admissionTemplate", "ectProtocol"], "tips": ["בקרוב"]}],
         "contacts": [{"role": "מנהל המיון", "name": "ד\"ר זועבי", "whenToContact": "חפיפת מיון"}],
     }
 
@@ -131,29 +132,34 @@ class RenderHandoutTest(unittest.TestCase):
         self.assertIn("מופיע במלואו בנספח: 1. תבנית קבלה.", self.page)
 
     def test_measuring_pass_marks_every_contents_entry(self):
-        keys = ["milestones", "m1", "toolbox", "contacts", "a1"]
+        keys = ["m1", "toolbox", "contacts", "a1"]
         for key in keys:
             self.assertIn(f"{build_pdfs.TOC_MARKER_PREFIX}{key}<", self.page)
         self.assertEqual(self.page.count('<td class="toc-page">'), len(keys))
 
     def test_final_pass_shows_page_numbers_without_markers(self):
-        pages = {"milestones": 2, "m1": 2, "toolbox": 3, "contacts": 4, "a1": 5}
+        pages = {"m1": 2, "toolbox": 3, "contacts": 4, "a1": 5}
         page = build_pdfs.render_handout(site_data(), build_pdfs.load_links(SITE_SOURCE), self.appendix, "3.8.1",
                                          page_numbers=pages)
         self.assertNotIn(build_pdfs.TOC_MARKER_PREFIX, page)
         self.assertIn('<td class="toc-title">נספח 1. תבנית קבלה</td><td class="toc-page">5</td>', page)
         self.assertIn("גרסה 3.8.1", page)
         self.assertNotIn("של האתר", page)
+        self.assertEqual(page.count('<td class="toc-page">2</td>'), 1)
 
     def test_each_topic_has_its_own_page_and_running_title(self):
         # Cover, one milestone, toolbox, contacts and one appendix: five letterheads.
         self.assertEqual(self.page.count('<table class="layout">'), 5)
-        for running in ("אבני דרך בהתמחות - שבוע ראשון", "אבני דרך בהתמחות - ארגז כלים",
+        for running in ("אבני דרך בהתמחות - תוכן העניינים", "אבני דרך בהתמחות - מפת אבני הדרך - שבוע ראשון", "אבני דרך בהתמחות - ארגז כלים",
                         "אבני דרך בהתמחות - נספח 1: תבנית קבלה"):
             self.assertIn(f'<p class="office running">{running}</p>', self.page)
 
     def test_leaves_out_placeholders_and_its_own_card(self):
         self.assertNotIn("<li>בקרוב</li>", self.page)
+        # A "coming soon" tool is left out everywhere, and so is a category left empty.
+        self.assertNotIn("פרוטוקול ECT", self.page)
+        self.assertNotIn("פרוטוקולים", self.page)
+        self.assertNotIn("בקרוב.", self.page)
         self.assertNotIn("כל האתר בקובץ אחד", self.page)
         self.assertNotIn("גרסה להדפסה", self.page)
 
