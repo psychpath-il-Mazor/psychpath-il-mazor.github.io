@@ -3,14 +3,14 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
- <title>אבני דרך בהתמחות - פסיכיאטריה (v3.7.2)</title>
+ <title>אבני דרך בהתמחות - פסיכיאטריה (v3.8.0)</title>
  <link rel="preconnect" href="https://fonts.googleapis.com" />
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
  <style>
  /* =========================================================
  1. משתני עיצוב - סגנון "אבני דרך" (מסע התמחות)
- גרסה: 3.7.2 (תמיכה ב-4 שפות: עברית, אנגלית, רוסית, ערבית)
+ גרסה: 3.8.0 (תמיכה ב-4 שפות: עברית, אנגלית, רוסית, ערבית)
  ========================================================= */
  :root {
  --primary: #175468;
@@ -1573,7 +1573,7 @@
 
  <footer class="site-footer">
  <span id="footerTitle">אבני דרך בהתמחות בפסיכיאטריה</span>
- <span id="footerVersion">גרסה 3.7.2</span>
+ <span id="footerVersion">גרסה 3.8.0</span>
  </footer>
 
  <script>
@@ -1595,6 +1595,8 @@
  // Full documents as PDF files in this repository. While a value is "בקרוב",
  // the card falls back to the document's internal page on the site.
  interviewGuidePdf: "/01 ארגז כלים/מדריכים/ריאיון עם מטופל פסיכיאטרי.pdf",
+ // The whole site in one PDF for printing, rebuilt with the other PDFs by build_pdfs.py.
+ printHandout: "/01 ארגז כלים/אבני דרך בהתמחות - גרסה להדפסה.pdf",
  newPatientOrderPdf: "/01 ארגז כלים/מדריכים/קבלת מטופל חדש - סדר הפעולות.pdf",
  dischargeTemplatePdf: "/01 ארגז כלים/תבניות כתיבה/תבנית מכתב שחרור.pdf",
 
@@ -1613,10 +1615,10 @@
  const TRANSLATIONS = {
  he: {
  dir: "rtl",
- pageTitle: "אבני דרך בהתמחות - פסיכיאטריה (v3.7.2)",
+ pageTitle: "אבני דרך בהתמחות - פסיכיאטריה (v3.8.0)",
  brand: "אבני דרך בהתמחות",
  footerTitle: "אבני דרך בהתמחות בפסיכיאטריה",
- footerVersion: "גרסה 3.7.2",
+ footerVersion: "גרסה 3.8.0",
  ui: {
  menu: "תפריט",
  themeLabel: "סגנון תצוגה",
@@ -1668,6 +1670,7 @@
  intro: "כאן תמצאו מה צריך לעשות בכל שלב של ההתמחות, מתי, ממי מקבלים אישור, ואיפה נמצאות התבניות. לחצו על כל אבן דרך לאורך השביל כדי לפתוח את המדריך שלה."
  },
  resources: {
+ printHandout: { title: "כל האתר בקובץ אחד - גרסה להדפסה", why: "כל אבני הדרך, ארגז הכלים, אנשי הקשר והמסמכים המלאים בקובץ PDF אחד, להדפסה ולחלוקה.", linkKey: "printHandout" },
  admissionTemplate: { title: "תבנית קבלה", why: "תבנית ודוגמה לכתיבת קבלה של מטופל.", linkKey: "admissionTemplate" },
  soapTemplate: { title: "תבנית מעקב רפואי יומי (SOAP)", why: "תבנית ודוגמה לכתיבת מעקב רפואי יומי לפי שיטת SOAP.", linkKey: "soapTemplate" },
  dischargeTemplate: { title: "תבנית מכתב שחרור", why: "מבנה מכתב השחרור, סעיף אחר סעיף.", linkKey: "dischargeTemplatePdf", internalRoute: "doc-dischargeTemplate" },
@@ -1685,6 +1688,7 @@
  contactsPage: { title: "אנשי קשר", why: "רשימת התפקידים, השמות ובמה פונים לכל אחד מהם.", internalRoute: "contacts" }
  },
  toolboxCategories: [
+ { title: "להדפסה", items: ["printHandout"] },
  { title: "תבניות כתיבה", items: ["admissionTemplate", "soapTemplate", "dischargeTemplate"] },
  { title: "מדריכים", items: ["interviewGuide", "newPatientOrder"] },
  { title: "פרוטוקולים", items: ["ectProtocol", "leponexProtocol", "positionPapers", "erOverlapProtocol"] },
@@ -1863,10 +1867,10 @@
 
  en: {
  dir: "ltr",
- pageTitle: "PsychPath - Psychiatry Residency Milestones (v3.7.2)",
+ pageTitle: "PsychPath - Psychiatry Residency Milestones (v3.8.0)",
  brand: "PsychPath",
  footerTitle: "Psychiatry Residency Milestones",
- footerVersion: "Version 3.7.2",
+ footerVersion: "Version 3.8.0",
  ui: {
  menu: "Menu",
  themeLabel: "Display style",
@@ -1918,6 +1922,7 @@
  intro: "Here you will find what to do at each stage of residency, when to do it, who approves it, and where to find templates. Click any milestone along the path to open its guide."
  },
  resources: {
+ printHandout: { title: "The Whole Site in One File - Print Version", why: "All milestones, the toolbox, contacts and the full documents in one PDF, for printing and handing out.", linkKey: "printHandout" },
  admissionTemplate: { title: "Admission Note Template", why: "Template and example for writing a patient admission note.", linkKey: "admissionTemplate" },
  soapTemplate: { title: "Daily Progress Note Template (SOAP)", why: "Template and example for writing a daily progress note using SOAP.", linkKey: "soapTemplate" },
  dischargeTemplate: { title: "Discharge Summary Template", why: "Structure of the discharge summary, section by section.", linkKey: "dischargeTemplatePdf", internalRoute: "doc-dischargeTemplate" },
@@ -1935,6 +1940,7 @@
  contactsPage: { title: "Contacts", why: "Key roles, names, and what to contact each one about.", internalRoute: "contacts" }
  },
  toolboxCategories: [
+ { title: "Print", items: ["printHandout"] },
  { title: "Writing Templates", items: ["admissionTemplate", "soapTemplate", "dischargeTemplate"] },
  { title: "Guides", items: ["interviewGuide", "newPatientOrder"] },
  { title: "Protocols", items: ["ectProtocol", "leponexProtocol", "positionPapers", "erOverlapProtocol"] },
@@ -2113,10 +2119,10 @@
 
  ru: {
  dir: "ltr",
- pageTitle: "PsychPath - Этапы ординатуры по психиатрии (v3.7.2)",
+ pageTitle: "PsychPath - Этапы ординатуры по психиатрии (v3.8.0)",
  brand: "PsychPath",
  footerTitle: "Этапы ординатуры по психиатрии",
- footerVersion: "Версия 3.7.2",
+ footerVersion: "Версия 3.8.0",
  ui: {
  menu: "Меню",
  themeLabel: "Стиль оформления",
@@ -2168,6 +2174,7 @@
  intro: "Здесь собрано все, что нужно делать на каждом этапе ординатуры: когда, у кого получать подтверждение и где найти шаблоны. Нажмите на любой этап на маршруте, чтобы открыть руководство."
  },
  resources: {
+ printHandout: { title: "Весь сайт в одном файле - версия для печати", why: "Все этапы, инструменты, контакты и полные документы в одном PDF-файле для печати и раздачи.", linkKey: "printHandout" },
  admissionTemplate: { title: "Шаблон первичного осмотра (Кабала)", why: "Шаблон и пример оформления поступления пациента.", linkKey: "admissionTemplate" },
  soapTemplate: { title: "Шаблон ежедневного дневника (SOAP)", why: "Шаблон и пример ведения ежедневной записи по системе SOAP.", linkKey: "soapTemplate" },
  dischargeTemplate: { title: "Шаблон выписного эпикриза", why: "Структура выписного письма, раздел за разделом.", linkKey: "dischargeTemplatePdf", internalRoute: "doc-dischargeTemplate" },
@@ -2185,6 +2192,7 @@
  contactsPage: { title: "Контакты", why: "Список должностей, имен и вопросов, по которым к ним обращаться.", internalRoute: "contacts" }
  },
  toolboxCategories: [
+ { title: "Для печати", items: ["printHandout"] },
  { title: "Шаблоны документации", items: ["admissionTemplate", "soapTemplate", "dischargeTemplate"] },
  { title: "Руководства", items: ["interviewGuide", "newPatientOrder"] },
  { title: "Протоколы", items: ["ectProtocol", "leponexProtocol", "positionPapers", "erOverlapProtocol"] },
@@ -2363,10 +2371,10 @@
 
  ar: {
  dir: "rtl",
- pageTitle: "PsychPath - محطات التخصص في الطب النفسي (v3.7.2)",
+ pageTitle: "PsychPath - محطات التخصص في الطب النفسي (v3.8.0)",
  brand: "محطات التخصص",
  footerTitle: "محطات التخصص في الطب النفسي",
- footerVersion: "الإصدار 3.7.2",
+ footerVersion: "الإصدار 3.8.0",
  ui: {
  menu: "القائمة",
  themeLabel: "نمط العرض",
@@ -2418,6 +2426,7 @@
  intro: "ستجد هنا ما يجب فعله في كل مرحلة من مراحل التخصص، ومتى، ومن يمنح الموافقة، وأين توجد النماذج. اضغط على أي محطة على المسار لفتح دليلها."
  },
  resources: {
+ printHandout: { title: "الموقع كاملاً في ملف واحد - نسخة للطباعة", why: "جميع المراحل وصندوق الأدوات وجهات الاتصال والمستندات الكاملة في ملف PDF واحد للطباعة والتوزيع.", linkKey: "printHandout" },
  admissionTemplate: { title: "نموذج قبول مريض", why: "نموذج ومثال لكتابة تقرير قبول مريض في القسم.", linkKey: "admissionTemplate" },
  soapTemplate: { title: "نموذج المتابعة الطبية اليومية (SOAP)", why: "نموذج ومثال لكتابة المتابعة اليومية وفق منهجية SOAP.", linkKey: "soapTemplate" },
  dischargeTemplate: { title: "نموذج ملخص التسريح", why: "هيكل رسالة التسريح قسماً تلو الآخر.", linkKey: "dischargeTemplatePdf", internalRoute: "doc-dischargeTemplate" },
@@ -2435,6 +2444,7 @@
  contactsPage: { title: "جهات الاتصال", why: "قائمة المناصب والأسماء، ولأي غرض يتم التوجه إلى كل منها.", internalRoute: "contacts" }
  },
  toolboxCategories: [
+ { title: "للطباعة", items: ["printHandout"] },
  { title: "نماذج الكتابة", items: ["admissionTemplate", "soapTemplate", "dischargeTemplate"] },
  { title: "أدلة إرشادية", items: ["interviewGuide", "newPatientOrder"] },
  { title: "بروتوكولات", items: ["ectProtocol", "leponexProtocol", "positionPapers", "erOverlapProtocol"] },

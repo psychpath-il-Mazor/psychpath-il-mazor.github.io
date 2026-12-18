@@ -1,4 +1,4 @@
-"""Tests for the Word-template reader in build_pdfs.py.
+"""Tests for build_pdfs.py: the Word-template reader, the site reader and the handout.
 
 Run: python -m unittest test_build_pdfs   (from this folder)
 """
@@ -56,6 +56,84 @@ class LoadDocxDocTest(unittest.TestCase):
             path = make_docx(Path(folder), para("רק כותרת", "Title"))
             with self.assertRaises(ValueError):
                 build_pdfs.load_docx_doc(path)
+
+
+SITE_SOURCE = """<title>אבני דרך (v3.8.0)</title>
+ const LINKS = {
+ admissionTemplate: "/01 ארגז כלים/תבנית קבלה.pdf",
+ ectProtocol: "בקרוב",
+ imaSyllabus: "https://www.ima.org.il/syllabus",
+ };
+ const TRANSLATIONS = {
+ he: { ui: {} }
+ };
+ const EMBEDDED_DOCS = {};
+"""
+
+
+def site_data() -> dict:
+    ui = {
+        "milestoneOf": "אבן דרך {id} מתוך {total}", "secSummary": "בקצרה", "secPrereq": "לפני שמתחילים",
+        "secWhatToDo": "מה עושים", "secDeadlines": "מועדים", "secContact": "למי פונים",
+        "secTools": "כלים וקישורים", "secTips": "טיפים", "toolboxTitle": "ארגז כלים", "toolboxSub": "הכול",
+        "contactsTitle": "אנשי קשר", "contactsSub": "למי פונים", "colRole": "תפקיד", "colName": "שם",
+        "colWhen": "במה פונים",
+    }
+    resources = {
+        "printHandout": {"title": "כל האתר בקובץ אחד", "why": "להדפסה", "linkKey": "printHandout"},
+        "admissionTemplate": {"title": "תבנית קבלה", "why": "דוגמה", "linkKey": "admissionTemplate"},
+        "ectProtocol": {"title": "פרוטוקול ECT", "why": "טיפול", "linkKey": "ectProtocol"},
+        "imaSyllabus": {"title": "סילבוס", "why": "באתר הר\"י", "linkKey": "imaSyllabus"},
+    }
+    return {
+        "ui": ui,
+        "home": {"title": "אבני דרך בהתמחות", "subtitle": "המדריך", "intro": "כאן תמצאו הכול. לחצו על כל אבן דרך."},
+        "resources": resources,
+        "toolboxCategories": [{"title": "להדפסה", "items": ["printHandout"]},
+                              {"title": "תבניות", "items": ["admissionTemplate", "ectProtocol", "imaSyllabus"]}],
+        "milestones": [{"id": 1, "title": "שבוע ראשון", "timeTag": "שבוע 1", "summary": "היכרות",
+                        "steps": ["סיבוב במחלקות"], "tools": ["admissionTemplate"], "tips": ["בקרוב"]}],
+        "contacts": [{"role": "מנהל המיון", "name": "ד\"ר זועבי", "whenToContact": "חפיפת מיון"}],
+    }
+
+
+class SiteSourceTest(unittest.TestCase):
+    def test_reads_links_version_and_translations_statement(self):
+        self.assertEqual(build_pdfs.load_links(SITE_SOURCE)["imaSyllabus"], "https://www.ima.org.il/syllabus")
+        self.assertEqual(build_pdfs.site_version(SITE_SOURCE), "3.8.0")
+        script = build_pdfs.extract_translations_script(SITE_SOURCE)
+        self.assertTrue(script.startswith("const TRANSLATIONS = {"))
+        self.assertNotIn("EMBEDDED_DOCS", script)
+
+    def test_rejects_a_source_without_translations(self):
+        with self.assertRaises(ValueError):
+            build_pdfs.extract_translations_script("const LINKS = {};")
+
+    def test_placeholders_follow_the_site_rule(self):
+        for value in ("", "בקרוב", "[להשלים: שם]"):
+            self.assertTrue(build_pdfs.is_placeholder(value), value)
+        self.assertFalse(build_pdfs.is_placeholder("סיבוב במחלקות"))
+
+
+class RenderHandoutTest(unittest.TestCase):
+    def setUp(self):
+        appendix = {"admissionTemplate": {"title": "תבנית קבלה", "subtitle": "", "updated": "",
+                                          "sections": [{"heading": "פרטים", "paragraphs": ["מקרה בדוי"]}]}}
+        self.page = build_pdfs.render_handout(site_data(), build_pdfs.load_links(SITE_SOURCE), appendix, "3.8.0")
+
+    def test_includes_every_part_of_the_site(self):
+        for text in ("שבוע ראשון", "סיבוב במחלקות", "ארגז כלים", "ד&quot;ר זועבי", "נספח 1: תבנית קבלה", "מקרה בדוי"):
+            self.assertIn(text, self.page)
+
+    def test_describes_links_instead_of_printing_them(self):
+        self.assertIn("קישור חיצוני, זמין באתר", self.page)
+        self.assertNotIn("https://www.ima.org.il", self.page)
+        self.assertIn("מופיע במלואו בנספח: 1. תבנית קבלה.", self.page)
+
+    def test_leaves_out_placeholders_and_its_own_card(self):
+        self.assertNotIn("<li>בקרוב</li>", self.page)
+        self.assertNotIn("כל האתר בקובץ אחד", self.page)
+        self.assertNotIn("גרסה להדפסה", self.page)
 
 
 if __name__ == "__main__":
