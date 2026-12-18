@@ -1,0 +1,8 @@
+# Claude's and tools' temporary files
+.tmp/
+
+# Kept locally only: real e-mail addresses and server headers
+99 קבצי מקור/original_msg.eml
+
+# A full copy of the Drive folder; everything in it is already in the folders
+*.zip
