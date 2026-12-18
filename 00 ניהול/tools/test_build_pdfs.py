@@ -117,9 +117,9 @@ class SiteSourceTest(unittest.TestCase):
 
 class RenderHandoutTest(unittest.TestCase):
     def setUp(self):
-        appendix = {"admissionTemplate": {"title": "תבנית קבלה", "subtitle": "", "updated": "",
-                                          "sections": [{"heading": "פרטים", "paragraphs": ["מקרה בדוי"]}]}}
-        self.page = build_pdfs.render_handout(site_data(), build_pdfs.load_links(SITE_SOURCE), appendix, "3.8.0")
+        self.appendix = {"admissionTemplate": {"title": "תבנית קבלה", "subtitle": "", "updated": "",
+                                               "sections": [{"heading": "פרטים", "paragraphs": ["מקרה בדוי"]}]}}
+        self.page = build_pdfs.render_handout(site_data(), build_pdfs.load_links(SITE_SOURCE), self.appendix, "3.8.0")
 
     def test_includes_every_part_of_the_site(self):
         for text in ("שבוע ראשון", "סיבוב במחלקות", "ארגז כלים", "ד&quot;ר זועבי", "נספח 1: תבנית קבלה", "מקרה בדוי"):
@@ -129,6 +129,21 @@ class RenderHandoutTest(unittest.TestCase):
         self.assertIn("קישור חיצוני, זמין באתר", self.page)
         self.assertNotIn("https://www.ima.org.il", self.page)
         self.assertIn("מופיע במלואו בנספח: 1. תבנית קבלה.", self.page)
+
+    def test_measuring_pass_marks_every_contents_entry(self):
+        keys = ["milestones", "m1", "toolbox", "contacts", "a1"]
+        for key in keys:
+            self.assertIn(f"{build_pdfs.TOC_MARKER_PREFIX}{key}<", self.page)
+        self.assertEqual(self.page.count('<td class="toc-page">'), len(keys))
+
+    def test_final_pass_shows_page_numbers_without_markers(self):
+        pages = {"milestones": 2, "m1": 2, "toolbox": 3, "contacts": 4, "a1": 5}
+        page = build_pdfs.render_handout(site_data(), build_pdfs.load_links(SITE_SOURCE), self.appendix, "3.8.1",
+                                         page_numbers=pages)
+        self.assertNotIn(build_pdfs.TOC_MARKER_PREFIX, page)
+        self.assertIn('<td class="toc-title">נספח 1. תבנית קבלה</td><td class="toc-page">5</td>', page)
+        self.assertIn("גרסה 3.8.1", page)
+        self.assertNotIn("של האתר", page)
 
     def test_leaves_out_placeholders_and_its_own_card(self):
         self.assertNotIn("<li>בקרוב</li>", self.page)
