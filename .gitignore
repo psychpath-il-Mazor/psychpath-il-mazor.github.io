@@ -6,3 +6,6 @@
 
 # A full copy of the Drive folder; everything in it is already in the folders
 *.zip
+
+# Local Claude Code settings (preview server config)
+.claude/

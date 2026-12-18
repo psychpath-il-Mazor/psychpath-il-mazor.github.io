@@ -3,14 +3,14 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
- <title>אבני דרך בהתמחות - פסיכיאטריה (v3.5.0)</title>
+ <title>אבני דרך בהתמחות - פסיכיאטריה (v3.6.0)</title>
  <link rel="preconnect" href="https://fonts.googleapis.com" />
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
  <style>
  /* =========================================================
  1. משתני עיצוב - סגנון "אבני דרך" (מסע התמחות)
- גרסה: 3.5.0 (תמיכה ב-4 שפות: עברית, אנגלית, רוסית, ערבית)
+ גרסה: 3.6.0 (תמיכה ב-4 שפות: עברית, אנגלית, רוסית, ערבית)
  ========================================================= */
  :root {
  --primary: #175468;
@@ -1556,7 +1556,7 @@
 
  <footer class="site-footer">
  <span id="footerTitle">אבני דרך בהתמחות בפסיכיאטריה</span>
- <span id="footerVersion">גרסה 3.5.0</span>
+ <span id="footerVersion">גרסה 3.6.0</span>
  </footer>
 
  <script>
@@ -1565,20 +1565,21 @@
  כל קישור שערכו "בקרוב" יוצג אוטומטית ככפתור אפור "בקרוב".
  ========================================================= */
  const LINKS = {
- // תבניות ופרוטוקולים שטרם הושלמו (מוצגים כ"בקרוב")
- admissionTemplate: "בקרוב",
- soapTemplate: "בקרוב",
+ // Writing templates as PDF files in this repository (paths from the site root);
+ // protocols and forms not written yet stay "בקרוב".
+ admissionTemplate: "/01 ארגז כלים/תבניות כתיבה/תבנית קבלה.pdf",
+ soapTemplate: "/01 ארגז כלים/תבניות כתיבה/תבנית מעקב רפואי יומי (SOAP).pdf",
  ectProtocol: "בקרוב",
  leponexProtocol: "בקרוב",
  positionPapers: "בקרוב",
  erOverlapProtocol: "בקרוב",
  shiftRequestsForm: "בקרוב",
 
- // Full documents as PDF files in Drive. While a value is "בקרוב",
+ // Full documents as PDF files in this repository. While a value is "בקרוב",
  // the card falls back to the document's internal page on the site.
- interviewGuidePdf: "https://drive.google.com/file/d/10NczEtxVde2vpfuKub7OBjqUfy_YN6Vu/view",
- newPatientOrderPdf: "https://drive.google.com/file/d/12bAkTYIqoS88XmQvE1oYOARvnEeDDH9u/view",
- dischargeTemplatePdf: "https://drive.google.com/file/d/1gsBfiwPv8mqRTxBKKNua5I8Vq4COiI1R/view",
+ interviewGuidePdf: "/01 ארגז כלים/מדריכים/ריאיון עם מטופל פסיכיאטרי.pdf",
+ newPatientOrderPdf: "/01 ארגז כלים/מדריכים/קבלת מטופל חדש - סדר הפעולות.pdf",
+ dischargeTemplatePdf: "/01 ארגז כלים/תבניות כתיבה/תבנית מכתב שחרור.pdf",
 
  // קישורים חיצוניים (הר"י)
  imaSyllabus: "https://www.ima.org.il/internship/Syllabus.aspx?SpId=50",
@@ -1595,10 +1596,10 @@
  const TRANSLATIONS = {
  he: {
  dir: "rtl",
- pageTitle: "אבני דרך בהתמחות - פסיכיאטריה (v3.5.0)",
+ pageTitle: "אבני דרך בהתמחות - פסיכיאטריה (v3.6.0)",
  brand: "אבני דרך בהתמחות",
  footerTitle: "אבני דרך בהתמחות בפסיכיאטריה",
- footerVersion: "גרסה 3.5.0",
+ footerVersion: "גרסה 3.6.0",
  ui: {
  menu: "תפריט",
  themeLabel: "סגנון תצוגה",
@@ -1845,10 +1846,10 @@
 
  en: {
  dir: "ltr",
- pageTitle: "PsychPath - Psychiatry Residency Milestones (v3.5.0)",
+ pageTitle: "PsychPath - Psychiatry Residency Milestones (v3.6.0)",
  brand: "PsychPath",
  footerTitle: "Psychiatry Residency Milestones",
- footerVersion: "Version 3.5.0",
+ footerVersion: "Version 3.6.0",
  ui: {
  menu: "Menu",
  themeLabel: "Display style",
@@ -2095,10 +2096,10 @@
 
  ru: {
  dir: "ltr",
- pageTitle: "PsychPath - Этапы ординатуры по психиатрии (v3.5.0)",
+ pageTitle: "PsychPath - Этапы ординатуры по психиатрии (v3.6.0)",
  brand: "PsychPath",
  footerTitle: "Этапы ординатуры по психиатрии",
- footerVersion: "Версия 3.5.0",
+ footerVersion: "Версия 3.6.0",
  ui: {
  menu: "Меню",
  themeLabel: "Стиль оформления",
@@ -2345,10 +2346,10 @@
 
  ar: {
  dir: "rtl",
- pageTitle: "PsychPath - محطات التخصص في الطب النفسي (v3.5.0)",
+ pageTitle: "PsychPath - محطات التخصص في الطب النفسي (v3.6.0)",
  brand: "محطات التخصص",
  footerTitle: "محطات التخصص في الطب النفسي",
- footerVersion: "الإصدار 3.5.0",
+ footerVersion: "الإصدار 3.6.0",
  ui: {
  menu: "القائمة",
  themeLabel: "نمط العرض",
@@ -3756,6 +3757,17 @@
  });
 
  document.addEventListener("click", (e) => {
+ // A tap outside the open phone menu only closes it, so it never also opens
+ // whatever page card happened to be under the finger. The toggle button is
+ // excluded because its own listener already opens and closes the menu.
+ if (navMenu.classList.contains("mobile-open") &&
+ !navMenu.contains(e.target) && !navToggle.contains(e.target)) {
+ e.preventDefault();
+ navMenu.classList.remove("mobile-open");
+ navToggle.setAttribute("aria-expanded", "false");
+ return;
+ }
+
  const langBtn = e.target.closest("[data-lang]");
  if (langBtn) {
  e.preventDefault();
@@ -3798,6 +3810,13 @@
  if (!dropdownItem.contains(e.target)) {
  dropdownItem.classList.remove("open");
  dropdownBtn.setAttribute("aria-expanded", "false");
+ }
+ });
+
+ document.addEventListener("keydown", (e) => {
+ if (e.key === "Escape") {
+ closeMenus();
+ closeThemeMenu();
  }
  });
 
