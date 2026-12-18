@@ -152,7 +152,7 @@ class RenderHandoutTest(unittest.TestCase):
     def test_each_topic_has_its_own_page_and_running_title(self):
         # Cover, one milestone, toolbox, contacts and one appendix: five letterheads.
         self.assertEqual(self.page.count('<table class="layout">'), 5)
-        for running in ("אבני דרך בהתמחות - תוכן העניינים", "אבני דרך בהתמחות - מפת אבני הדרך - שבוע ראשון", "אבני דרך בהתמחות - ארגז כלים",
+        for running in ("אבני דרך בהתמחות - מפת אבני הדרך", "אבני דרך בהתמחות - שבוע ראשון", "אבני דרך בהתמחות - ארגז כלים",
                         "אבני דרך בהתמחות - נספח 1: תבנית קבלה"):
             self.assertIn(f'<p class="office running">{running}</p>', self.page)
 
