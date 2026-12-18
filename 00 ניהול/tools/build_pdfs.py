@@ -1,9 +1,9 @@
 """Build the Hebrew PDF versions of the site's full documents.
 
-Two sources: the EMBEDDED_DOCS object inside the site's HTML file (documents the site
-also shows as pages), and Word templates that exist only as files (DOCX_OUTPUTS).
-Each document is rendered to the same plain RTL page and printed to PDF with
-headless Chrome or Edge.
+Three sources: the EMBEDDED_DOCS object inside the site's HTML file (documents the site
+also shows as pages), Word templates that exist only as files (DOCX_OUTPUTS), and the
+site's milestones, printed together as one handout (MILESTONES_OUTPUT). Each document
+is rendered to the same plain RTL page and printed to PDF with headless Chrome or Edge.
 
 Usage:
     python build_pdfs.py <site.html> <project root>
@@ -11,6 +11,7 @@ Usage:
 Set CHROME_PATH to use a specific browser executable.
 """
 
+import base64
 import html
 import json
 import logging
@@ -21,6 +22,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+from datetime import date
 from pathlib import Path
 
 log = logging.getLogger("build_pdfs")
@@ -39,6 +41,19 @@ DOCX_OUTPUTS = {
         "01 ארגז כלים/תבניות כתיבה/תבנית מעקב רפואי יומי (SOAP).pdf",
 }
 
+# The whole site in one document, for printing and handing out: milestones, toolbox,
+# contacts, and every document in full as an appendix. It is rebuilt with the other
+# PDFs, so any change to the site or to a document reaches it on the next build.
+HANDOUT_OUTPUT = "01 ארגז כלים/אבני דרך בהתמחות - גרסה להדפסה.pdf"
+# The toolbox item that links to the handout itself; the handout does not list it.
+HANDOUT_RESOURCE_KEY = "printHandout"
+
+# Which toolbox item each Word template is, so the handout can print it as an appendix.
+DOCX_RESOURCE_KEYS = {
+    "01 ארגז כלים/תבניות כתיבה/תבנית קבלה.docx": "admissionTemplate",
+    "01 ארגז כלים/תבניות כתיבה/תבנית מעקב רפואי יומי (SOAP).docx": "soapTemplate",
+}
+
 # The templates still carry Gemini's "confirm the case is fictional" note; the user
 # confirmed it on 2026-12-18, so the PDF shows the final wording the note asked for.
 FICTIONAL_NOTE_PREFIX = "[להשלים: לאשר שהמקרה בדוי"
@@ -50,44 +65,335 @@ BROWSER_CANDIDATES = [
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
 ]
 
-# A plain, text-first layout on purpose: the PDFs stay the same whatever display
-# theme the site uses, so they never need restyling when the site's look changes.
+# The hospital's letterhead (logo, name, affiliation) repeats on every page,
+# like Mazor's own documents. The layout stays the same whatever display theme the site
+# uses, so the PDFs never need restyling when the site's look changes.
+# From the hospital's official Facebook page (profile picture, 700 x 700), the
+# sharpest copy found; the one on its gov.il page is only 120 x 120.
+LOGO_PATH = Path(__file__).parent / "assets" / "mazor-logo.jpg"
+SITE_URL = "psychpath-il-mazor.github.io"
+
+PAGE_STYLE = """
+  @page {{
+    size: A4; margin: 10mm 20mm 24mm;
+    @top-left {{
+      content: "עמוד " counter(page) " מתוך " counter(pages);
+      font-family: David, 'Times New Roman', serif; font-size: 10pt; direction: rtl;
+    }}
+    @bottom-center {{
+      content: "הגרסה המעודכנת תמיד באתר: """ + SITE_URL + """";
+      white-space: pre; text-align: center; vertical-align: top; direction: rtl;
+      border-top: 1.5px solid #000; padding-top: 2mm; margin-top: 4mm;
+      font-family: David, 'Times New Roman', serif; font-size: 9.5pt; line-height: 1.5;
+    }}
+  }}
+  body {{
+    margin: 0; direction: rtl; text-align: justify; color: #000;
+    font-family: David, 'Times New Roman', serif; font-size: 12.5pt; line-height: 1.6;
+  }}
+  /* The page is one table whose header row holds the letterhead: Chrome repeats a
+     table's header on every printed page. */
+  table.layout {{ width: 100%; border-collapse: collapse; }}
+  table.layout > thead > tr > td, table.layout > tbody > tr > td {{ padding: 0; border: none; }}
+  .letterhead {{ padding-bottom: 4mm; }}
+  .letterhead-inner {{ display: flex; align-items: center; gap: 4mm; }}
+  .letterhead img {{ height: 22mm; width: auto; }}
+  .letterhead .names {{ line-height: 1.25; }}
+  .letterhead .he-name {{ font-size: 15pt; font-weight: 700; }}
+  .letterhead .en-name {{ font-size: 11pt; direction: ltr; text-align: right; font-family: 'Times New Roman', serif; }}
+  .letterhead .affiliation {{ margin-top: 2mm; font-size: 9pt; text-align: center; line-height: 1.3; }}
+  .letterhead .affiliation .en {{ direction: ltr; font-family: 'Times New Roman', serif; }}
+  .letterhead .office {{ margin: 3mm 0 0; text-align: center; font-size: 13pt; font-weight: 700; text-decoration: underline; }}
+  .updated {{ margin: 0 0 10px; font-size: 11pt; text-align: right; }}
+  h1 {{ margin: 4px 0 2px; text-align: center; font-size: 15pt; font-weight: 700; text-decoration: underline; }}
+  .subtitle {{ margin: 0 0 12px; text-align: center; font-size: 12pt; }}
+  h2 {{ margin: 16px 0 4px; font-size: 13pt; font-weight: 700; text-decoration: underline; break-after: avoid; }}
+  h3 {{ margin: 10px 0 2px; font-size: 12.5pt; font-weight: 700; text-decoration: underline; break-after: avoid; }}
+  .section > h2::after, h3::after {{ content: ":"; }}
+  .section {{ break-inside: avoid; }}
+  p {{ margin: 0; }}
+  p + p {{ margin-top: 6px; }}
+  ul, ol {{ margin: 2px 0 0; padding-right: 24px; padding-left: 0; }}
+  li {{ margin-bottom: 4px; }}
+  /* Numbered steps get a tick box at the start of the line, as on Mazor's checklists. */
+  ol.checklist {{ list-style: none; counter-reset: step; padding-right: 0; }}
+  ol.checklist > li {{
+    counter-increment: step; position: relative; padding-right: 15mm; min-height: 8mm; margin-bottom: 6px;
+  }}
+  ol.checklist > li::before {{
+    content: ""; position: absolute; right: 0; top: 1mm; width: 7mm; height: 5mm; border: 1.2px solid #000;
+  }}
+  ol.checklist > li::after {{
+    content: counter(step) "."; position: absolute; right: 9mm; top: 0;
+  }}
+"""
+
+LETTERHEAD_OPEN = """
+  <table class="layout"><thead><tr><td>
+  <div class="letterhead">
+    <div class="letterhead-inner">
+      {logo}
+      <div class="names">
+        <div class="he-name">מזור - המרכז הרפואי לבריאות הנפש</div>
+        <div class="en-name">Mazor Mental Health Center</div>
+      </div>
+    </div>
+    <div class="affiliation">
+      <div>מסונף לפקולטה לרפואה ע"ש רות וברוך רפפורט, טכניון - חיפה</div>
+      <div class="en">Affiliated to the Ruth &amp; Bruce Rappaport Faculty of Medicine, Technion - Haifa</div>
+    </div>
+    <p class="office">אבני דרך בהתמחות - פסיכיאטריה</p>
+  </div>
+  </td></tr></thead><tbody><tr><td>"""
+
+LETTERHEAD_CLOSE = """
+  </td></tr></tbody></table>"""
+
 PAGE_TEMPLATE = """<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <title>{title}</title>
-<style>
-  @page {{ size: A4; margin: 20mm 20mm 20mm; }}
-  body {{
-    margin: 0; direction: rtl; text-align: right; color: #000;
-    font-family: Arial, 'Segoe UI', sans-serif; font-size: 12pt; line-height: 1.55;
-  }}
-  .brand {{ font-size: 9.5pt; color: #444; margin-bottom: 4px; }}
-  h1 {{ margin: 0 0 4px; font-size: 18pt; font-weight: 700; }}
-  .subtitle {{ margin: 0; font-size: 11.5pt; }}
-  .updated {{ margin: 4px 0 0; font-size: 9.5pt; color: #444; }}
-  hr {{ border: none; border-top: 1px solid #000; margin: 12px 0 14px; }}
-  h2 {{ margin: 16px 0 4px; font-size: 13pt; font-weight: 700; break-after: avoid; }}
-  .section {{ break-inside: avoid; }}
-  p {{ margin: 0; }}
-  p + p {{ margin-top: 6px; }}
-  ul, ol {{ margin: 2px 0 0; padding-right: 22px; padding-left: 0; }}
-  li {{ margin-bottom: 3px; }}
-  .footer {{ margin-top: 22px; padding-top: 6px; border-top: 1px solid #999; font-size: 8.5pt; color: #444; }}
-</style>
+<style>""" + PAGE_STYLE + """</style>
 </head>
-<body>
-  <div class="brand">אבני דרך בהתמחות - פסיכיאטריה</div>
+<body>""" + LETTERHEAD_OPEN + """
+  <p class="updated">{updated}</p>
   <h1>{title}</h1>
   <p class="subtitle">{subtitle}</p>
-  <p class="updated">{updated}</p>
-  <hr>
-  {sections}
-  <div class="footer">אבני דרך בהתמחות - PsychPath. הגרסה המעודכנת תמיד באתר.</div>
+  {sections}""" + LETTERHEAD_CLOSE + """
 </body>
 </html>
 """
+
+
+# The handout adds part headings, a contents list and tables to the shared style.
+HANDOUT_TEMPLATE = """<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>{title}</title>
+<style>""" + PAGE_STYLE + """
+  .intro {{ margin: 10px 0 0; }}
+  .contents {{ margin: 14px 0 0; }}
+  .contents li {{ margin-bottom: 2px; }}
+  .part {{ break-before: page; }}
+  .part > h2.part-title {{ margin: 0 0 4px; font-size: 17pt; }}
+  .part-sub {{ margin: 0 0 6px; font-size: 10.5pt; color: #444; }}
+  .milestone {{ margin-top: 26px; }}
+  .part > .milestone:first-of-type {{ margin-top: 12px; }}
+  .appendix {{ break-before: page; }}
+  .appendix h2.appendix-title {{ margin: 0 0 2px; font-size: 15pt; padding-bottom: 3px; border-bottom: 1px solid #000; }}
+  .appendix h2 {{ font-size: 12pt; }}
+  .resource {{ margin-bottom: 6px; break-inside: avoid; }}
+  .resource-note {{ font-size: 9.5pt; color: #444; }}
+  .milestone h2.milestone-title {{
+    margin: 0 0 2px; font-size: 15pt; padding-bottom: 3px; border-bottom: 1px solid #000;
+  }}
+  .milestone-meta {{ margin: 0 0 4px; font-size: 9.5pt; color: #444; }}
+  table {{ width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 10pt; }}
+  th, td {{ border: 1px solid #000; padding: 3px 5px; text-align: right; vertical-align: top; }}
+  th {{ font-weight: 700; }}
+  tr {{ break-inside: avoid; }}
+</style>
+</head>
+<body>""" + LETTERHEAD_OPEN + """
+  <p class="updated">{updated}</p>
+  <h1>{title}</h1>
+  <p class="subtitle">{subtitle}</p>
+  <p class="intro">{intro}</p>
+  <h2 class="contents-title">תוכן העניינים</h2>
+  <ol class="contents">{contents}</ol>
+  {parts}""" + LETTERHEAD_CLOSE + """
+</body>
+</html>
+"""
+
+# Script run in headless Chrome to turn the site's TRANSLATIONS literal (JavaScript,
+# not JSON) into JSON, so Python never has to parse JavaScript itself.
+DATA_DUMP_TEMPLATE = """<!DOCTYPE html>
+<html><head><meta charset="UTF-8"></head><body><pre id="out"></pre>
+<script>
+{translations}
+document.getElementById("out").textContent = JSON.stringify(TRANSLATIONS.he);
+</script></body></html>
+"""
+
+
+def is_placeholder(value: str) -> bool:
+    """Same rule as the site: empty, "בקרוב", or a "[להשלים" note is not real content."""
+    text = (value or "").strip()
+    return not text or text.startswith("בקרוב") or text.startswith("[להשלים")
+
+
+def load_links(source: str) -> dict:
+    """Return the LINKS object (simple "key: \"value\"" lines) from the site's source."""
+    start = source.find("const LINKS = {")
+    end = source.find("\n };", start)
+    if start < 0 or end < 0:
+        raise ValueError("LINKS not found in the site file")
+    return dict(re.findall(r'^\s*(\w+):\s*"((?:[^"\\]|\\.)*)"', source[start:end], re.M))
+
+
+def extract_translations_script(source: str) -> str:
+    """Return the `const TRANSLATIONS = {...};` statement from the site's source."""
+    start = source.find("const TRANSLATIONS = ")
+    if start < 0:
+        raise ValueError("TRANSLATIONS not found in the site file")
+    end = source.find("const EMBEDDED_DOCS = ", start)
+    if end < 0:
+        raise ValueError("EMBEDDED_DOCS (which follows TRANSLATIONS) not found in the site file")
+    return source[start:end].rstrip()
+
+
+def site_version(source: str) -> str:
+    match = re.search(r"<title>[^<]*\(v([0-9.]+)\)</title>", source)
+    if not match:
+        raise ValueError("Site version not found in the <title> element")
+    return match.group(1)
+
+
+def load_site_data(source: str, browser: str, work_dir: Path) -> dict:
+    """Return TRANSLATIONS.he from the site, evaluated by headless Chrome."""
+    dump_file = work_dir / "site_data.html"
+    dump_file.write_text(
+        DATA_DUMP_TEMPLATE.format(translations=extract_translations_script(source)), encoding="utf-8")
+    command = [
+        browser, "--headless=new", "--disable-gpu", "--no-first-run",
+        f"--user-data-dir={work_dir / 'profile'}", "--dump-dom", dump_file.as_uri(),
+    ]
+    result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=120)
+    match = re.search(r'<pre id="out">(.*?)</pre>', result.stdout, re.S)
+    if result.returncode != 0 or not match or not match.group(1):
+        raise RuntimeError(f"Reading the site data failed (exit {result.returncode}): {result.stderr.strip()}")
+    return json.loads(html.unescape(match.group(1)))
+
+
+def render_milestone(m: dict, data: dict) -> str:
+    ui, total = data["ui"], len(data["milestones"])
+    esc = html.escape
+    parts = [
+        f'<h2 class="milestone-title">{esc(str(m["id"]))}. {esc(m["title"])}</h2>',
+        f'<p class="milestone-meta">{esc(ui["milestoneOf"].replace("{id}", str(m["id"])).replace("{total}", str(total)))}'
+        f' • {esc(m.get("timeTag", ""))}</p>',
+    ]
+
+    def block(label: str, body: str) -> None:
+        if body:
+            parts.append(f'<div class="section"><h3>{esc(label)}</h3>{body}</div>')
+
+    def text(value: str) -> str:
+        return "" if is_placeholder(value) else f"<p>{esc(value)}</p>"
+
+    def items(values: list, tag: str) -> str:
+        real = [v for v in values or [] if not is_placeholder(v)]
+        css = ' class="checklist"' if tag == "ol" else ""
+        return f"<{tag}{css}>{''.join(f'<li>{esc(v)}</li>' for v in real)}</{tag}>" if real else ""
+
+    block(ui["secSummary"], text(m.get("summary", "")))
+    block(ui["secPrereq"], text(m.get("prerequisites", "")))
+    what = text(m.get("stepsIntro", "")) + items(m.get("steps"), "ol")
+    if m.get("table"):
+        head = "".join(f"<th>{esc(h)}</th>" for h in m["table"]["headers"])
+        rows = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in row) + "</tr>" for row in m["table"]["rows"])
+        what += f"<table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>"
+    # The table can be long, so this block may split across pages.
+    if what:
+        parts.append(f"<h3>{esc(ui['secWhatToDo'])}</h3>{what}")
+    block(ui["secDeadlines"], text(m.get("deadlines", "")))
+    block(ui["secContact"], text(m.get("contactRole", "")))
+    tool_titles = [data["resources"][k]["title"] for k in m.get("tools", []) if k in data["resources"]]
+    block(ui["secTools"], items(tool_titles, "ul"))
+    block(ui["secTips"], items(m.get("tips"), "ul"))
+    return f'<div class="milestone">{"".join(parts)}</div>'
+
+
+def render_toolbox(data: dict, links: dict, appendix_titles: dict) -> str:
+    """Every toolbox item with its description; links become a plain note on paper."""
+    esc = html.escape
+    parts = []
+    for category in data["toolboxCategories"]:
+        rows = []
+        for key in category["items"]:
+            item = data["resources"].get(key)
+            if not item or key == HANDOUT_RESOURCE_KEY:
+                continue
+            link = links.get(item.get("linkKey", ""), "")
+            if key in appendix_titles:
+                note = f"מופיע במלואו בנספח: {appendix_titles[key]}."
+            elif link.startswith("http"):
+                note = "קישור חיצוני, זמין באתר (ארגז כלים)."
+            elif item.get("internalRoute") == "contacts":
+                note = "ראו בפרק אנשי קשר."
+            else:
+                note = "בקרוב."
+            rows.append(f'<div class="resource"><p><strong>{esc(item["title"])}</strong> - {esc(item["why"])}</p>'
+                        f'<p class="resource-note">{esc(note)}</p></div>')
+        if rows:
+            parts.append(f'<h3>{esc(category["title"])}</h3>{"".join(rows)}')
+    return "".join(parts)
+
+
+def render_contacts(data: dict) -> str:
+    esc, ui = html.escape, data["ui"]
+    head = "".join(f"<th>{esc(ui[k])}</th>" for k in ("colRole", "colName", "colWhen"))
+    rows = "".join(
+        f"<tr><td>{esc(c['role'])}</td><td>{esc(c['name'])}</td><td>{esc(c['whenToContact'])}</td></tr>"
+        for c in data["contacts"])
+    return f"<table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>"
+
+
+def render_appendix(number: int, doc: dict) -> str:
+    esc = html.escape
+    header = f'<h2 class="appendix-title">נספח {number}: {esc(doc["title"])}</h2>'
+    if doc.get("subtitle"):
+        header += f'<p class="subtitle">{esc(doc["subtitle"])}</p>'
+    if doc.get("updated"):
+        header += f'<p class="updated">{esc(doc["updated"])}</p>'
+    return f'<div class="appendix">{header}{"".join(render_section(sec) for sec in doc["sections"])}</div>'
+
+
+def render_handout(data: dict, links: dict, appendix_docs: dict, version: str) -> str:
+    """The whole site as one printable page.
+
+    appendix_docs maps a toolbox item key to its full document, in appendix order.
+    """
+    esc, ui = html.escape, data["ui"]
+    appendix_titles = {key: f"{i}. {doc['title']}" for i, (key, doc) in enumerate(appendix_docs.items(), 1)}
+
+    def part(title: str, sub: str, body: str) -> str:
+        sub_html = f'<p class="part-sub">{esc(sub)}</p>' if sub else ""
+        return f'<div class="part"><h2 class="part-title">{esc(title)}</h2>{sub_html}{body}</div>'
+
+    milestones_title = "מפת אבני הדרך"
+    parts = [
+        part(milestones_title, "", "".join(render_milestone(m, data) for m in data["milestones"])),
+        part(ui["toolboxTitle"], ui["toolboxSub"], render_toolbox(data, links, appendix_titles)),
+        part(ui["contactsTitle"], ui["contactsSub"], render_contacts(data)),
+    ]
+    parts += [render_appendix(i, doc) for i, doc in enumerate(appendix_docs.values(), 1)]
+
+    milestone_items = "".join(f"<li>{esc(m['title'])}</li>" for m in data["milestones"])
+    contents = [f"<li>{esc(milestones_title)}<ol>{milestone_items}</ol></li>",
+                f"<li>{esc(ui['toolboxTitle'])}</li>", f"<li>{esc(ui['contactsTitle'])}</li>"]
+    contents += [f"<li>נספח {esc(t)}</li>" for t in appendix_titles.values()]
+    return HANDOUT_TEMPLATE.format(
+        logo=logo_html(),
+        title=esc(data["home"]["title"]),
+        subtitle=esc(data["home"]["subtitle"]),
+        updated=esc(f"תאריך: {date.today():%d.%m.%Y} (גרסה {version} של האתר)"),
+        intro=esc(data["home"]["intro"].split(". ")[0].rstrip(".") + "."),
+        contents="".join(contents),
+        parts="\n  ".join(parts),
+    )
+
+
+def logo_html() -> str:
+    """The Mazor logo as an inline image, or nothing (with a warning) if the file is missing."""
+    if not LOGO_PATH.is_file():
+        log.warning("Logo not found at %s; the letterhead is printed without it", LOGO_PATH)
+        return ""
+    data = base64.b64encode(LOGO_PATH.read_bytes()).decode("ascii")
+    return f'<img src="data:image/jpeg;base64,{data}" alt="מזור">'
 
 
 def load_embedded_docs(site_path: Path) -> dict:
@@ -162,12 +468,13 @@ def render_section(section: dict) -> str:
         parts.append(f"<ul>{items}</ul>")
     if section.get("ordered"):
         items = "".join(f"<li>{html.escape(s)}</li>" for s in section["ordered"])
-        parts.append(f"<ol>{items}</ol>")
+        parts.append(f'<ol class="checklist">{items}</ol>')
     return f'<div class="section">{"".join(parts)}</div>'
 
 
 def render_page(doc: dict) -> str:
     return PAGE_TEMPLATE.format(
+        logo=logo_html(),
         title=html.escape(doc["title"]),
         subtitle=html.escape(doc["subtitle"]),
         updated=html.escape(doc["updated"]),
@@ -204,23 +511,38 @@ def main() -> int:
     if len(sys.argv) != 3:
         log.error("Usage: python build_pdfs.py <site.html> <project root>")
         return 2
-    site_path, project_root = Path(sys.argv[1]), Path(sys.argv[2])
+    # Absolute paths: Chrome is given file:// URIs, which need them.
+    site_path, project_root = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
 
     docs = load_embedded_docs(site_path)
     browser = find_browser()
+    (project_root / ".tmp").mkdir(exist_ok=True)
     work_dir = Path(tempfile.mkdtemp(prefix="build_pdfs_", dir=project_root / ".tmp"))
     try:
+        source = site_path.read_text(encoding="utf-8")
+        site_data = load_site_data(source, browser, work_dir)
         jobs = []
+        appendix_docs = {}
         for key, relative_out in OUTPUTS.items():
             if key not in docs:
                 raise KeyError(f"Document '{key}' is missing from EMBEDDED_DOCS")
             jobs.append((docs[key], relative_out))
+            appendix_docs[key] = docs[key]
         for relative_src, relative_out in DOCX_OUTPUTS.items():
-            jobs.append((load_docx_doc(project_root / relative_src), relative_out))
+            doc = load_docx_doc(project_root / relative_src)
+            jobs.append((doc, relative_out))
+            appendix_docs[DOCX_RESOURCE_KEYS[relative_src]] = doc
 
-        for index, (doc, relative_out) in enumerate(jobs):
+        # Appendices follow the toolbox order, so the handout reads like the site.
+        toolbox_order = [k for c in site_data["toolboxCategories"] for k in c["items"]]
+        ordered = {k: appendix_docs[k] for k in toolbox_order if k in appendix_docs}
+        links = load_links(source)
+        pages = [(render_page(doc), relative_out) for doc, relative_out in jobs]
+        pages.append((render_handout(site_data, links, ordered, site_version(source)), HANDOUT_OUTPUT))
+
+        for index, (page, relative_out) in enumerate(pages):
             html_file = work_dir / f"doc{index}.html"
-            html_file.write_text(render_page(doc), encoding="utf-8")
+            html_file.write_text(page, encoding="utf-8")
             pdf_file = project_root / relative_out
             pdf_file.parent.mkdir(parents=True, exist_ok=True)
             print_to_pdf(browser, html_file, pdf_file, work_dir / "profile")

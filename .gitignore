@@ -9,3 +9,4 @@
 
 # Local Claude Code settings (preview server config)
 .claude/
+__pycache__/
