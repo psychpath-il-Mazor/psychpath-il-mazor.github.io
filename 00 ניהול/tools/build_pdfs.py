@@ -142,9 +142,11 @@ LETTERHEAD_OPEN = """
       <div>מסונף לפקולטה לרפואה ע"ש רות וברוך רפפורט, טכניון - חיפה</div>
       <div class="en">Affiliated to the Ruth &amp; Bruce Rappaport Faculty of Medicine, Technion - Haifa</div>
     </div>
-    <p class="office">אבני דרך בהתמחות - פסיכיאטריה</p>
+    <p class="office">{office}</p>
   </div>
   </td></tr></thead><tbody><tr><td>"""
+
+SITE_NAME = "אבני דרך בהתמחות - פסיכיאטריה"
 
 LETTERHEAD_CLOSE = """
   </td></tr></tbody></table>"""
@@ -184,12 +186,13 @@ HANDOUT_TEMPLATE = """<!DOCTYPE html>
   /* Markers let the build find which page each heading lands on; they are invisible
      and only present in the measuring pass. */
   .toc-marker {{ font-size: 1px; color: #fff; }}
-  .part {{ break-before: page; }}
-  .part > h2.part-title {{ margin: 0 0 4px; font-size: 17pt; }}
+  /* Each topic is its own table, so it starts on a new page and its letterhead names
+     the topic on every page it spans, in a plain, quiet font. */
+  table.layout + table.layout {{ break-before: page; }}
+  .letterhead .office.running {{ font-weight: 400; text-decoration: none; font-size: 11pt; color: #333; }}
+  h2.part-title {{ margin: 0 0 4px; font-size: 17pt; }}
   .part-sub {{ margin: 0 0 6px; font-size: 10.5pt; color: #444; }}
-  .milestone {{ margin-top: 26px; }}
-  .part > .milestone:first-of-type {{ margin-top: 12px; }}
-  .appendix {{ break-before: page; }}
+  h2.part-title + .milestone {{ margin-top: 12px; }}
   .appendix h2.appendix-title {{ margin: 0 0 2px; font-size: 15pt; padding-bottom: 3px; border-bottom: 1px solid #000; }}
   .appendix h2 {{ font-size: 12pt; }}
   .resource {{ margin-bottom: 6px; break-inside: avoid; }}
@@ -204,14 +207,8 @@ HANDOUT_TEMPLATE = """<!DOCTYPE html>
   tr {{ break-inside: avoid; }}
 </style>
 </head>
-<body>""" + LETTERHEAD_OPEN + """
-  <p class="updated">{updated}</p>
-  <h1>{title}</h1>
-  <p class="subtitle">{subtitle}</p>
-  <p class="intro">{intro}</p>
-  <h2 class="contents-title">תוכן העניינים</h2>
-  <table class="contents">{contents}</table>
-  {parts}""" + LETTERHEAD_CLOSE + """
+<body>
+  {sections}
 </body>
 </html>
 """
@@ -380,16 +377,18 @@ def render_handout(data: dict, links: dict, appendix_docs: dict, version: str,
 
     def part(key: str, title: str, sub: str, body: str) -> str:
         sub_html = f'<p class="part-sub">{esc(sub)}</p>' if sub else ""
-        return f'<div class="part"><h2 class="part-title">{esc(title)}{marker(key)}</h2>{sub_html}{body}</div>'
+        return f'<h2 class="part-title">{esc(title)}{marker(key)}</h2>{sub_html}{body}'
 
     milestones_title = "מפת אבני הדרך"
-    milestones = "".join(render_milestone(m, data, marker(f"m{m['id']}")) for m in data["milestones"])
-    parts = [
-        part("milestones", milestones_title, "", milestones),
-        part("toolbox", ui["toolboxTitle"], ui["toolboxSub"], render_toolbox(data, links, appendix_titles)),
-        part("contacts", ui["contactsTitle"], ui["contactsSub"], render_contacts(data)),
-    ]
-    parts += [render_appendix(i, doc, marker(f"a{i}")) for i, doc in enumerate(appendix_docs.values(), 1)]
+    topics = []  # (topic shown in the letterhead, page body)
+    for index, m in enumerate(data["milestones"]):
+        lead = f'<h2 class="part-title">{esc(milestones_title)}{marker("milestones")}</h2>' if index == 0 else ""
+        topics.append((m["title"], lead + render_milestone(m, data, marker(f"m{m['id']}"))))
+    topics.append((ui["toolboxTitle"], part("toolbox", ui["toolboxTitle"], ui["toolboxSub"],
+                                            render_toolbox(data, links, appendix_titles))))
+    topics.append((ui["contactsTitle"], part("contacts", ui["contactsTitle"], ui["contactsSub"], render_contacts(data))))
+    topics += [(f"נספח {i}: {doc['title']}", render_appendix(i, doc, marker(f"a{i}")))
+               for i, doc in enumerate(appendix_docs.values(), 1)]
 
     entries = [("milestones", milestones_title, False)]
     entries += [(f"m{m['id']}", f"{m['id']}. {m['title']}", True) for m in data["milestones"]]
@@ -399,15 +398,21 @@ def render_handout(data: dict, links: dict, appendix_docs: dict, version: str,
         f'<tr class="{"toc-sub" if sub else "toc-main"}"><td class="toc-title">{esc(title)}</td>'
         f'<td class="toc-page">{"" if measuring else page_numbers[key]}</td></tr>'
         for key, title, sub in entries)
-    return HANDOUT_TEMPLATE.format(
-        logo=logo_html(),
-        title=esc(data["home"]["title"]),
-        subtitle=esc(data["home"]["subtitle"]),
-        updated=esc(f"תאריך: {date.today():%d.%m.%Y} · גרסה {version}"),
-        intro=esc(data["home"]["intro"].split(". ")[0].rstrip(".") + "."),
-        contents=contents,
-        parts="\n  ".join(parts),
-    )
+    home_title = data["home"]["title"]
+    cover = (f'<p class="updated">{esc(f"תאריך: {date.today():%d.%m.%Y} · גרסה {version}")}</p>'
+             f'<h1>{esc(home_title)}</h1><p class="subtitle">{esc(data["home"]["subtitle"])}</p>'
+             f'<p class="intro">{esc(data["home"]["intro"].split(". ")[0].rstrip(".") + ".")}</p>'
+             f'<h2 class="contents-title">תוכן העניינים</h2><table class="contents">{contents}</table>')
+    logo = logo_html()
+
+    def topic_table(running: str, body: str) -> str:
+        head = LETTERHEAD_OPEN.format(logo=logo, office=esc(running)).replace(
+            'class="office"', 'class="office running"')
+        return head + body + LETTERHEAD_CLOSE
+
+    sections = [topic_table(home_title, cover)]
+    sections += [topic_table(f"{home_title} - {topic}", body) for topic, body in topics]
+    return HANDOUT_TEMPLATE.format(title=esc(home_title), sections="\n  ".join(sections))
 
 
 # Runs the bundled PDF.js in headless Chrome to read which page each marker is on.
@@ -563,6 +568,7 @@ def render_section(section: dict) -> str:
 def render_page(doc: dict) -> str:
     return PAGE_TEMPLATE.format(
         logo=logo_html(),
+        office=SITE_NAME,
         title=html.escape(doc["title"]),
         subtitle=html.escape(doc["subtitle"]),
         updated=html.escape(doc["updated"]),
