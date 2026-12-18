@@ -273,7 +273,15 @@ def load_site_data(source: str, browser: str, work_dir: Path) -> dict:
     return json.loads(html.unescape(match.group(1)))
 
 
-def render_milestone(m: dict, data: dict, marker: str = "") -> str:
+def ready_resources(data: dict, links: dict, appendix_keys) -> set:
+    """Toolbox items that exist on paper or on the site; "coming soon" ones stay out of the handout."""
+    return {key for key, item in data["resources"].items()
+            if key in appendix_keys
+            or links.get(item.get("linkKey", ""), "").startswith("http")
+            or item.get("internalRoute") == "contacts"}
+
+
+def render_milestone(m: dict, data: dict, marker: str = "", ready: set | None = None) -> str:
     ui, total = data["ui"], len(data["milestones"])
     esc = html.escape
     parts = [
@@ -306,7 +314,8 @@ def render_milestone(m: dict, data: dict, marker: str = "") -> str:
         parts.append(f"<h3>{esc(ui['secWhatToDo'])}</h3>{what}")
     block(ui["secDeadlines"], text(m.get("deadlines", "")))
     block(ui["secContact"], text(m.get("contactRole", "")))
-    tool_titles = [data["resources"][k]["title"] for k in m.get("tools", []) if k in data["resources"]]
+    tool_titles = [data["resources"][k]["title"] for k in m.get("tools", [])
+                   if k in data["resources"] and (ready is None or k in ready)]
     block(ui["secTools"], items(tool_titles, "ul"))
     block(ui["secTips"], items(m.get("tips"), "ul"))
     return f'<div class="milestone">{"".join(parts)}</div>'
@@ -315,22 +324,20 @@ def render_milestone(m: dict, data: dict, marker: str = "") -> str:
 def render_toolbox(data: dict, links: dict, appendix_titles: dict) -> str:
     """Every toolbox item with its description; links become a plain note on paper."""
     esc = html.escape
+    ready = ready_resources(data, links, appendix_titles)
     parts = []
     for category in data["toolboxCategories"]:
         rows = []
         for key in category["items"]:
             item = data["resources"].get(key)
-            if not item or key == HANDOUT_RESOURCE_KEY:
+            if not item or key == HANDOUT_RESOURCE_KEY or key not in ready:
                 continue
-            link = links.get(item.get("linkKey", ""), "")
             if key in appendix_titles:
                 note = f"מופיע במלואו בנספח: {appendix_titles[key]}."
-            elif link.startswith("http"):
-                note = "קישור חיצוני, זמין באתר (ארגז כלים)."
             elif item.get("internalRoute") == "contacts":
                 note = "ראו בפרק אנשי קשר."
             else:
-                note = "בקרוב."
+                note = "קישור חיצוני, זמין באתר (ארגז כלים)."
             rows.append(f'<div class="resource"><p><strong>{esc(item["title"])}</strong> - {esc(item["why"])}</p>'
                         f'<p class="resource-note">{esc(note)}</p></div>')
         if rows:
@@ -381,20 +388,22 @@ def render_handout(data: dict, links: dict, appendix_docs: dict, version: str,
 
     milestones_title = "מפת אבני הדרך"
     topics = []  # (topic shown in the letterhead, page body)
-    for index, m in enumerate(data["milestones"]):
-        lead = f'<h2 class="part-title">{esc(milestones_title)}{marker("milestones")}</h2>' if index == 0 else ""
-        topics.append((m["title"], lead + render_milestone(m, data, marker(f"m{m['id']}"))))
+    ready = ready_resources(data, links, appendix_docs)
+    for m in data["milestones"]:
+        topics.append((f"{milestones_title} - {m['title']}", render_milestone(m, data, marker(f"m{m['id']}"), ready)))
     topics.append((ui["toolboxTitle"], part("toolbox", ui["toolboxTitle"], ui["toolboxSub"],
                                             render_toolbox(data, links, appendix_titles))))
     topics.append((ui["contactsTitle"], part("contacts", ui["contactsTitle"], ui["contactsSub"], render_contacts(data))))
     topics += [(f"נספח {i}: {doc['title']}", render_appendix(i, doc, marker(f"a{i}")))
                for i, doc in enumerate(appendix_docs.values(), 1)]
 
-    entries = [("milestones", milestones_title, False)]
-    entries += [(f"m{m['id']}", f"{m['id']}. {m['title']}", True) for m in data["milestones"]]
+    entries = [(f"m{m['id']}", f"{m['id']}. {m['title']}", True) for m in data["milestones"]]
     entries += [("toolbox", ui["toolboxTitle"], False), ("contacts", ui["contactsTitle"], False)]
     entries += [(f"a{i}", f"נספח {t}", False) for i, t in enumerate(appendix_titles.values(), 1)]
-    contents = "".join(
+    # The milestones map is a group heading: it starts on the same page as its first
+    # milestone, so it gets no page number of its own (a repeated number read as a mistake).
+    contents = f'<tr class="toc-main"><td class="toc-title" colspan="2">{esc(milestones_title)}</td></tr>'
+    contents += "".join(
         f'<tr class="{"toc-sub" if sub else "toc-main"}"><td class="toc-title">{esc(title)}</td>'
         f'<td class="toc-page">{"" if measuring else page_numbers[key]}</td></tr>'
         for key, title, sub in entries)
@@ -410,7 +419,7 @@ def render_handout(data: dict, links: dict, appendix_docs: dict, version: str,
             'class="office"', 'class="office running"')
         return head + body + LETTERHEAD_CLOSE
 
-    sections = [topic_table(home_title, cover)]
+    sections = [topic_table(f"{home_title} - תוכן העניינים", cover)]
     sections += [topic_table(f"{home_title} - {topic}", body) for topic, body in topics]
     return HANDOUT_TEMPLATE.format(title=esc(home_title), sections="\n  ".join(sections))
 
