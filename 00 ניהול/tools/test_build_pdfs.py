@@ -93,8 +93,10 @@ def site_data() -> dict:
                               {"title": "תבניות", "items": ["admissionTemplate", "imaSyllabus"]},
                               {"title": "פרוטוקולים", "items": ["ectProtocol"]}],
         "milestones": [{"id": 1, "title": "שבוע ראשון", "timeTag": "שבוע 1", "summary": "היכרות",
-                        "steps": ["סיבוב במחלקות"], "tools": ["admissionTemplate", "ectProtocol"], "tips": ["בקרוב"]}],
-        "contacts": [{"role": "מנהל המיון", "name": "ד\"ר זועבי", "whenToContact": "חפיפת מיון"}],
+                        "steps": ["סיבוב במחלקות", "למלא את הטופס (קישור לטופס - בקרוב).", "דגשים מחלקתיים - בקרוב."],
+                        "tools": ["admissionTemplate", "ectProtocol"], "tips": ["בקרוב"]}],
+        "contacts": [{"role": "מנהל המיון", "name": "ד\"ר זועבי", "whenToContact": "חפיפת מיון"},
+                     {"role": "מנהלי המחלקות", "name": "בקרוב", "whenToContact": "היכרות"}],
     }
 
 
@@ -159,7 +161,10 @@ class RenderHandoutTest(unittest.TestCase):
         # A "coming soon" tool is left out everywhere, and so is a category left empty.
         self.assertNotIn("פרוטוקול ECT", self.page)
         self.assertNotIn("פרוטוקולים", self.page)
-        self.assertNotIn("בקרוב.", self.page)
+        self.assertNotIn("בקרוב", self.page)
+        self.assertIn("<li>למלא את הטופס.</li>", self.page)
+        self.assertNotIn("דגשים מחלקתיים", self.page)
+        self.assertIn("<td>מנהלי המחלקות</td><td></td>", self.page)
         self.assertNotIn("כל האתר בקובץ אחד", self.page)
         self.assertNotIn("גרסה להדפסה", self.page)
 

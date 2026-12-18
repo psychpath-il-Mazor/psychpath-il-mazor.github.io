@@ -230,6 +230,21 @@ def is_placeholder(value: str) -> bool:
     return not text or text.startswith("בקרוב") or text.startswith("[להשלים")
 
 
+COMING_SOON = "בקרוב"
+
+
+def printable(value: str) -> str:
+    """Text as it goes on paper: nothing that is still "coming soon" is printed.
+
+    An item that only announces future content ("X - בקרוב.") is dropped whole, and a
+    "coming soon" aside in brackets is cut out of the sentence around it.
+    """
+    if is_placeholder(value):
+        return ""
+    value = re.sub(rf"\s*\([^()]*{COMING_SOON}[^()]*\)", "", value).strip()
+    return "" if f"- {COMING_SOON}" in value else value
+
+
 def load_links(source: str) -> dict:
     """Return the LINKS object (simple "key: \"value\"" lines) from the site's source."""
     start = source.find("const LINKS = {")
@@ -295,10 +310,11 @@ def render_milestone(m: dict, data: dict, marker: str = "", ready: set | None = 
             parts.append(f'<div class="section"><h3>{esc(label)}</h3>{body}</div>')
 
     def text(value: str) -> str:
-        return "" if is_placeholder(value) else f"<p>{esc(value)}</p>"
+        value = printable(value)
+        return f"<p>{esc(value)}</p>" if value else ""
 
     def items(values: list, tag: str) -> str:
-        real = [v for v in values or [] if not is_placeholder(v)]
+        real = [p for p in (printable(v) for v in values or []) if p]
         css = ' class="checklist"' if tag == "ol" else ""
         return f"<{tag}{css}>{''.join(f'<li>{esc(v)}</li>' for v in real)}</{tag}>" if real else ""
 
@@ -349,7 +365,7 @@ def render_contacts(data: dict) -> str:
     esc, ui = html.escape, data["ui"]
     head = "".join(f"<th>{esc(ui[k])}</th>" for k in ("colRole", "colName", "colWhen"))
     rows = "".join(
-        f"<tr><td>{esc(c['role'])}</td><td>{esc(c['name'])}</td><td>{esc(c['whenToContact'])}</td></tr>"
+        f"<tr><td>{esc(c['role'])}</td><td>{esc(printable(c['name']))}</td><td>{esc(c['whenToContact'])}</td></tr>"
         for c in data["contacts"])
     return f"<table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>"
 
@@ -481,6 +497,9 @@ def build_handout(browser: str, data: dict, links: dict, appendix_docs: dict, ve
     pages = find_marker_pages(browser, measure_pdf, pdfjs_dir, work_dir)
 
     final_page = render_handout(data, links, appendix_docs, version, page_numbers=pages)
+    if COMING_SOON in final_page:
+        start = final_page.index(COMING_SOON)
+        raise RuntimeError(f"The handout still says \"{COMING_SOON}\": ...{final_page[start - 80:start + 20]}...")
     expected = re.findall(r'<td class="toc-page">', final_page)
     if len(pages) != len(expected):
         raise RuntimeError(f"Found {len(pages)} of {len(expected)} headings in the measuring pass: {sorted(pages)}")
